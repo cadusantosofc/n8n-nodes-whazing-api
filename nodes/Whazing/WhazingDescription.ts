@@ -1,5 +1,8 @@
 /* eslint-disable n8n-nodes-base/node-param-operation-option-action-miscased */
+/* eslint-disable n8n-nodes-base/node-param-description-boolean-without-whether */
 import { INodeProperties } from 'n8n-workflow';
+import { catalogOperations, catalogFields } from './CatalogDescription';
+import { chargeOperations, chargeFields } from './ChargeDescription';
 
 export const whazingDescription: INodeProperties[] = [
 
@@ -14,20 +17,23 @@ export const whazingDescription: INodeProperties[] = [
 		type: 'options',
 		noDataExpression: true,
 		options: [
-			{ name: 'Admin',                   value: 'admin',       description: 'Empresas e usuários (multi-tenant)' },
-			{ name: 'Agenda',                  value: 'agenda',      description: 'Calendários, profissionais, serviços e compromissos' },
-			{ name: 'Agendamento De Mensagem', value: 'schedule',    description: 'Criar, consultar, listar e cancelar mensagens agendadas' },
+			{ name: 'Admin',                    value: 'admin',       description: 'Empresas e usuários (multi-tenant)' },
+			{ name: 'Agenda',                   value: 'agenda',      description: 'Calendários, profissionais, serviços e compromissos' },
+			{ name: 'Agendamento De Mensagem',  value: 'schedule',    description: 'Criar, consultar, listar e cancelar mensagens agendadas' },
 			{ name: 'Anotações (Ticket Notes)', value: 'ticketNote',  description: 'Criar, consultar, listar e apagar anotações internas' },
-			{ name: 'Canal',                   value: 'channel',     description: 'Status, QR Code, logout e restart' },
-			{ name: 'Contato',                value: 'contact',     description: 'CRM, tags e carteiras' },
-			{ name: 'Fatura',                 value: 'invoice',     description: 'Gerenciar faturas, pagamentos PIX e cobranças' },
-			{ name: 'Kanban Pro',              value: 'kanban',      description: 'Boards, colunas e cards (funil)' },
-			{ name: 'Mensagens › API Oficial', value: 'msgOfficial', description: 'Botões, listas, templates e localização (Meta)' },
-			{ name: 'Mensagens › API PLUS',    value: 'msgPlus',     description: 'Botões dinâmicos, carrossel, Pix e pagamentos' },
-			{ name: 'Mensagens › Bailey',     value: 'msgBaileys',  description: 'Texto, arquivo, sticker, localização, contato, params' },
-			{ name: 'NFS-E',                  value: 'nfse',        description: 'Nota Fiscal de Serviço Eletrônica — emissão, consulta e dados fiscais (API Admin)' },
-			{ name: 'SMS',                     value: 'sms',         description: 'Enviar mensagem via SMS' },
-			{ name: 'Ticket',                 value: 'ticket',      description: 'Criar, consultar e gerenciar atendimentos' },
+			{ name: 'Canal',                    value: 'channel',     description: 'Status, QR Code, grupos, desconexão e reinício' },
+			{ name: 'Catálogo',                 value: 'catalog',     description: 'Catálogos, produtos, coleções e links da vitrine' },
+			{ name: 'Cobrança',                 value: 'charge',      description: 'Cobranças, orçamentos, avisos e recorrências' },
+			{ name: 'Contato',                  value: 'contact',     description: 'CRM, tags, follow-up e carteiras' },
+			{ name: 'Fatura',                   value: 'invoice',     description: 'Gerenciar faturas, pagamentos PIX e cobranças (API Admin)' },
+			{ name: 'Kanban Pro',               value: 'kanban',      description: 'Boards, colunas, cards e checklists (funil)' },
+			{ name: 'Mensagens › API Oficial',  value: 'msgOfficial', description: 'Botões, listas, templates e localização (Meta)' },
+			{ name: 'Mensagens › API PLUS',     value: 'msgPlus',     description: 'Botões dinâmicos, carrossel, Pix e pagamentos' },
+			// eslint-disable-next-line n8n-nodes-base/node-param-resource-with-plural-option
+			{ name: 'Mensagens › Baileys',      value: 'msgBaileys',  description: 'Texto, arquivo, sticker, localização, contato e parâmetros' },
+			{ name: 'NFS-E',                    value: 'nfse',        description: 'Nota Fiscal de Serviço Eletrônica — emissão, consulta e dados fiscais (API Admin)' },
+			{ name: 'SMS',                      value: 'sms',         description: 'Enviar mensagem via SMS' },
+			{ name: 'Ticket',                   value: 'ticket',      description: 'Criar, consultar e gerenciar atendimentos' },
 		],
 		default: 'msgBaileys',
 	},
@@ -64,10 +70,10 @@ export const whazingDescription: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: { show: { resource: ['msgOfficial'] } },
 		options: [
-			{ name: 'Enviar Botão',                     value: 'sendButtonOfficial',  action: 'Enviar bot o oficial' },
-			{ name: 'Enviar Botão Com Imagem',          value: 'sendButtonImageOfficial', action: 'Enviar bot o com imagem no cabe alho' },
+			{ name: 'Enviar Botão',                     value: 'sendButtonOfficial',  action: 'Enviar botão oficial' },
+			{ name: 'Enviar Botão Com Imagem',          value: 'sendButtonImageOfficial', action: 'Enviar botão com imagem no cabeçalho' },
 			{ name: 'Enviar Carrossel',                 value: 'sendCarouselOfficial', action: 'Enviar carrossel oficial' },
-			{ name: 'Enviar Link Com Imagem',           value: 'sendLinkImageOfficial', action: 'Enviar link cta com imagem no cabe alho' },
+			{ name: 'Enviar Link Com Imagem',           value: 'sendLinkImageOfficial', action: 'Enviar link CTA com imagem no cabeçalho' },
 			{ name: 'Enviar Link CTA',                  value: 'sendLinkCta',         action: 'Enviar link CTA' },
 			{ name: 'Enviar Lista',                     value: 'sendList',            action: 'Enviar lista' },
 			{ name: 'Enviar Template (Com Parâmetros)', value: 'sendTemplateParams',  action: 'Enviar template com parâmetros' },
@@ -87,15 +93,15 @@ export const whazingDescription: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: { show: { resource: ['msgPlus'] } },
 		options: [
-			{ name: 'Enviar Botão',                    value: 'sendButtonPlus',           action: 'Enviar bot o plus' },
-			{ name: 'Enviar Botão Dinâmico',           value: 'sendButtonDynamicPlus',    action: 'Enviar bot o din mico plus' },
-			{ name: 'Enviar Botão Dinâmico Com Imagem', value: 'sendButtonDynamicImagePlus', action: 'Enviar bot o din mico com imagem plus' },
-			{ name: 'Enviar Botão Pix',                value: 'sendPixButtonPlus',        action: 'Enviar pix button plus' },
+			{ name: 'Enviar Botão',                    value: 'sendButtonPlus',           action: 'Enviar botão plus' },
+			{ name: 'Enviar Botão Dinâmico',           value: 'sendButtonDynamicPlus',    action: 'Enviar botão dinâmico plus' },
+			{ name: 'Enviar Botão Dinâmico Com Imagem', value: 'sendButtonDynamicImagePlus', action: 'Enviar botão dinâmico com imagem plus' },
+			{ name: 'Enviar Botão Pix',                value: 'sendPixButtonPlus',        action: 'Enviar botão Pix plus' },
 			{ name: 'Enviar Carrossel',                value: 'sendCarouselPlus',         action: 'Enviar carrossel plus' },
 			{ name: 'Enviar Link',                     value: 'sendLinkPlus',             action: 'Enviar link plus' },
 			{ name: 'Enviar Link CTA',                 value: 'sendLinkCtaPlus',          action: 'Enviar link CTA plus' },
 			{ name: 'Enviar Lista',                    value: 'sendListPlus',             action: 'Enviar lista plus' },
-			{ name: 'Enviar Solicitação De Pagamento', value: 'sendRequestPaymentPlus',   action: 'Enviar solicita o de pagamento plus' },
+			{ name: 'Enviar Solicitação De Pagamento', value: 'sendRequestPaymentPlus',   action: 'Enviar solicitação de pagamento plus' },
 			{ name: 'Solicitar Localização',           value: 'requestLocationPlus',      action: 'Solicitar localização' },
 		],
 		default: 'sendButtonPlus',
@@ -118,8 +124,9 @@ export const whazingDescription: INodeProperties[] = [
 			{ name: 'Consultar Ticket Do Chatbot',       value: 'showTicketChatBot', action: 'Consultar ticket do chatbot' },
 			{ name: 'Consultar Último Ticket Do Número', value: 'showTicket',        action: 'Consultar último ticket do número' },
 			{ name: 'Criar Ticket',                      value: 'create',            action: 'Criar ticket' },
-			{ name: 'Get Many',                          value: 'getAll',            action: 'Listar todos os tickets do número' },
 			{ name: 'Listar Mensagens Do Ticket (Por ID)', value: 'listMessages',      action: 'Listar mensagens do ticket — requer ID do ticket' },
+			// eslint-disable-next-line n8n-nodes-base/node-param-option-name-wrong-for-get-many
+			{ name: 'Listar Todos Os Tickets',           value: 'getAll',            action: 'Listar todos os tickets do número' },
 			{ name: 'Obter Detalhes Do Ticket (Por ID)', value: 'get',               action: 'Obter detalhes do ticket — requer ID do ticket' },
 		],
 		default: 'create',
@@ -135,17 +142,18 @@ export const whazingDescription: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: { show: { resource: ['contact'] } },
 		options: [
-			{ name: 'Atualizar Contato',       value: 'update',         action: 'Atualizar contato' },
-			{ name: 'Criar Contato',           value: 'create',         action: 'Criar contato' },
-			{ name: 'Definir CRM',             value: 'setCrm',         action: 'Definir CRM do contato' },
-			{ name: 'Definir Follow-Up',       value: 'setFollowup',    action: 'Definir follow up do contato' },
-			{ name: 'Gerenciar Tags',          value: 'setTags',        action: 'Gerenciar tags do contato' },
-			{ name: 'Listar Por Carteira',     value: 'listByWallet',   action: 'Listar contatos por carteira' },
-			{ name: 'Listar Por CRM',          value: 'listByCrm',      action: 'Listar contatos por CRM' },
-			{ name: 'Listar Por Follow-Up',    value: 'listByFollowup', action: 'Listar contatos por follow up' },
-			{ name: 'Listar Por Tag',          value: 'listByTag',      action: 'Listar contatos por tag' },
-			{ name: 'Obter Dados Do Contato',  value: 'get',            action: 'Obter dados do contato' },
-			{ name: 'Validar Número WhatsApp', value: 'validateNumber', action: 'Validar número do WhatsApp' },
+			{ name: 'Atualizar Contato',           value: 'update',         action: 'Atualizar contato' },
+			{ name: 'Criar Contato',               value: 'create',         action: 'Criar contato' },
+			{ name: 'Definir CRM',                 value: 'setCrm',         action: 'Definir CRM do contato' },
+			{ name: 'Definir Follow-Up',           value: 'setFollowup',    action: 'Definir follow-up do contato' },
+			{ name: 'Gerenciar Tags',              value: 'setTags',        action: 'Gerenciar tags do contato' },
+			{ name: 'Listar Lanes Do CRM (Kanban)', value: 'listCrmLanes',  action: 'Listar colunas (lanes) do CRM clássico' },
+			{ name: 'Listar Por Carteira',         value: 'listByWallet',   action: 'Listar contatos por carteira' },
+			{ name: 'Listar Por CRM',              value: 'listByCrm',      action: 'Listar contatos por CRM' },
+			{ name: 'Listar Por Follow-Up',        value: 'listByFollowup', action: 'Listar contatos por follow-up' },
+			{ name: 'Listar Por Tag',              value: 'listByTag',      action: 'Listar contatos por tag' },
+			{ name: 'Obter Dados Do Contato',      value: 'get',            action: 'Obter dados do contato' },
+			{ name: 'Validar Número WhatsApp',     value: 'validateNumber', action: 'Validar número do WhatsApp' },
 		],
 		default: 'create',
 	},
@@ -160,10 +168,11 @@ export const whazingDescription: INodeProperties[] = [
 		noDataExpression: true,
 		displayOptions: { show: { resource: ['channel'] } },
 		options: [
-			{ name: 'Desconectar / Logout',        value: 'logout',    action: 'Fazer logout do canal' },
-			{ name: 'Gerar QR Code (Nova Sessão)', value: 'getQrCode', action: 'Gerar QR code' },
-			{ name: 'Obter Status Da Conexão',     value: 'getStatus', action: 'Obter status do canal' },
-			{ name: 'Reiniciar Sessão',            value: 'restart',   action: 'Reiniciar sessão do canal' },
+			{ name: 'Desconectar Sessão',          value: 'logout',     action: 'Desconectar sessão do canal' },
+			{ name: 'Gerar QR Code (Nova Sessão)', value: 'getQrCode',  action: 'Gerar QR Code para nova sessão' },
+			{ name: 'Listar Grupos',               value: 'listGroups', action: 'Listar grupos da conexão WhatsApp' },
+			{ name: 'Obter Status Da Conexão',     value: 'getStatus',  action: 'Obter status do canal' },
+			{ name: 'Reiniciar Sessão',            value: 'restart',    action: 'Reiniciar sessão do canal' },
 		],
 		default: 'getStatus',
 	},
@@ -319,6 +328,7 @@ export const whazingDescription: INodeProperties[] = [
 		type: 'string',
 		displayOptions: {
 			show: { resource: ['msgBaileys', 'msgOfficial', 'msgPlus', 'contact'] },
+			hide: { operation: ['listCrmLanes'] },
 		},
 		default: '',
 		placeholder: '5511999999999',
@@ -365,7 +375,7 @@ export const whazingDescription: INodeProperties[] = [
 			show: { resource: ['msgBaileys', 'msgOfficial', 'msgPlus', 'contact', 'kanban'] },
 			hide: {
 				operation: [
-					'validateNumber', 'getBoards', 'getColumns', 'getCards', 'getCard', 'getContactCards',
+					'validateNumber', 'listCrmLanes', 'getBoards', 'getColumns', 'getCards', 'getCard', 'getContactCards',
 					'deleteCard', 'updateCard', 'getChecklists', 'createChecklistItem', 'updateChecklistItem',
 					'deleteChecklistItem', 'reorderChecklist',
 				],
@@ -373,6 +383,20 @@ export const whazingDescription: INodeProperties[] = [
 		},
 		default: '',
 		description: 'Se fornecido, substitui o número como identificador do destinatário',
+	},
+	{
+		displayName: 'ID Do Tópico Telegram',
+		name: 'telegramThreadId',
+		type: 'string',
+		displayOptions: {
+			show: {
+				resource: ['msgBaileys'],
+				operation: ['sendFile', 'sendText'],
+			},
+		},
+		default: '',
+		placeholder: '3',
+		description: 'ID do tópico (fórum) no Telegram (opcional; utilize em conjunto com o ID do Ticket de um grupo Telegram)',
 	},
 	{
 		// ticketId para ops de ticket que o exigem como alvo
@@ -957,7 +981,7 @@ export const whazingDescription: INodeProperties[] = [
 		type: 'boolean',
 		displayOptions: { show: { resource: ['ticket'], operation: ['setChatBot'] } },
 		default: true,
-		description: 'Whether to enable (true) or disable (false) the chatbot for this ticket',
+		description: 'Ativa (verdadeiro) ou desativa (falso) o chatbot neste atendimento.',
 	},
 	{
 		displayName: 'Status Do Ticket',
@@ -1159,7 +1183,7 @@ export const whazingDescription: INodeProperties[] = [
 			show: { resource: ['kanban'], operation: ['deleteCard'] },
 		},
 		default: false,
-		description: 'Whether to permanently delete the card. If disabled, the card will only be archived.',
+		description: 'Apaga o card permanentemente. Se desativado, o card apenas será arquivado.',
 	},
 	{
 		displayName: 'Texto Do Item',
@@ -1472,8 +1496,16 @@ export const whazingDescription: INodeProperties[] = [
 		name: 'tenantName',
 		type: 'string',
 		required: true,
-		displayOptions: { show: { resource: ['admin'], operation: ['createTenant', 'updateTenant'] } },
+		displayOptions: { show: { resource: ['admin'], operation: ['createTenant'] } },
 		default: '',
+	},
+	{
+		displayName: 'Nome Da Empresa',
+		name: 'tenantName',
+		type: 'string',
+		displayOptions: { show: { resource: ['admin'], operation: ['updateTenant'] } },
+		default: '',
+		description: 'Novo nome da empresa (deixe vazio para não alterar)',
 	},
 	{
 		displayName: 'E-Mail De Login',
@@ -1482,6 +1514,7 @@ export const whazingDescription: INodeProperties[] = [
 		placeholder: 'admin@empresa.com',
 		displayOptions: { show: { resource: ['admin'], operation: ['createTenant', 'updateTenant'] } },
 		default: '',
+		description: 'E-mail do administrador/empresa (na edição, deixe vazio para não alterar)',
 	},
 	{
 		displayName: 'Telefone De Contato',
@@ -1490,19 +1523,29 @@ export const whazingDescription: INodeProperties[] = [
 		placeholder: '5511999999999',
 		displayOptions: { show: { resource: ['admin'], operation: ['createTenant', 'updateTenant'] } },
 		default: '',
+		description: 'Telefone de contato da empresa (na edição, deixe vazio para não alterar)',
 	},
 	{
 		displayName: 'Plano (ID)',
 		name: 'planId',
 		type: 'string',
-		displayOptions: { show: { resource: ['admin'], operation: ['createTenant', 'updateTenant'] } },
+		displayOptions: { show: { resource: ['admin'], operation: ['createTenant'] } },
 		default: '1',
+	},
+	{
+		displayName: 'Plano (ID)',
+		name: 'planId',
+		type: 'string',
+		displayOptions: { show: { resource: ['admin'], operation: ['updateTenant'] } },
+		default: '',
+		placeholder: '1',
+		description: 'ID do plano (deixe vazio para não alterar)',
 	},
 	{
 		displayName: 'Recorrência',
 		name: 'recurrence',
 		type: 'options',
-		displayOptions: { show: { resource: ['admin'], operation: ['createTenant', 'updateTenant'] } },
+		displayOptions: { show: { resource: ['admin'], operation: ['createTenant'] } },
 		options: [
 			{ name: 'Anual',     value: 'ANUAL' },
 			{ name: 'Bimestral', value: 'BIMESTRAL' },
@@ -1511,6 +1554,22 @@ export const whazingDescription: INodeProperties[] = [
 			{ name: 'Trimestral', value: 'TRIMESTRAL' },
 		],
 		default: 'MENSAL',
+	},
+	{
+		displayName: 'Recorrência',
+		name: 'recurrence',
+		type: 'options',
+		displayOptions: { show: { resource: ['admin'], operation: ['updateTenant'] } },
+		options: [
+			{ name: 'Anual',       value: 'ANUAL' },
+			{ name: 'Bimestral',   value: 'BIMESTRAL' },
+			{ name: 'Mensal',      value: 'MENSAL' },
+			{ name: 'Não Alterar', value: '' },
+			{ name: 'Semestral',   value: 'SEMESTRAL' },
+			{ name: 'Trimestral',  value: 'TRIMESTRAL' },
+		],
+		default: '',
+		description: 'Recorrência de cobrança da empresa (selecione "Não Alterar" para manter a atual)',
 	},
 	{
 		displayName: 'Dias De Teste (Trial)',
@@ -1525,6 +1584,7 @@ export const whazingDescription: INodeProperties[] = [
 		type: 'dateTime',
 		displayOptions: { show: { resource: ['admin'], operation: ['updateTenant'] } },
 		default: '',
+		description: 'Nova data de vencimento (deixe vazio para não alterar)',
 	},
 	{
 		displayName: 'Status Da Empresa',
@@ -1533,7 +1593,7 @@ export const whazingDescription: INodeProperties[] = [
 		displayOptions: {
 			show: {
 				resource: ['admin'],
-				operation: ['createTenant', 'updateTenant'],
+				operation: ['createTenant'],
 			},
 		},
 		options: [
@@ -1543,17 +1603,53 @@ export const whazingDescription: INodeProperties[] = [
 		default: 'active',
 	},
 	{
+		displayName: 'Status Da Empresa',
+		name: 'tenantStatus',
+		type: 'options',
+		displayOptions: {
+			show: {
+				resource: ['admin'],
+				operation: ['updateTenant'],
+			},
+		},
+		options: [
+			{ name: 'Não Alterar', value: '' },
+			{ name: 'Ativo', value: 'active' },
+			{ name: 'Inativo', value: 'inactive' },
+		],
+		default: '',
+		description: 'Alterar apenas o status não recria faturas abertas',
+	},
+	{
 		displayName: 'Trial',
 		name: 'tenantTrial',
 		type: 'boolean',
 		displayOptions: {
 			show: {
 				resource: ['admin'],
-				operation: ['createTenant', 'updateTenant'],
+				operation: ['createTenant'],
 			},
 		},
 		default: false,
-		description: 'Whether the company is in trial period',
+		description: 'Define se a empresa está em período de teste (trial)',
+	},
+	{
+		displayName: 'Trial',
+		name: 'tenantTrial',
+		type: 'options',
+		displayOptions: {
+			show: {
+				resource: ['admin'],
+				operation: ['updateTenant'],
+			},
+		},
+		options: [
+			{ name: 'Não Alterar', value: '' },
+			{ name: 'Sim', value: 'true' },
+			{ name: 'Não', value: 'false' },
+		],
+		default: '',
+		description: 'Define se a empresa está em período de teste (trial)',
 	},
 	{
 		displayName: 'Afiliado',
@@ -1566,7 +1662,76 @@ export const whazingDescription: INodeProperties[] = [
 			},
 		},
 		default: false,
-		description: 'Whether the company is an affiliate',
+		description: 'Define se a empresa é afiliada',
+	},
+	{
+		displayName: 'ID De Indicação (Referral ID)',
+		name: 'referralId',
+		type: 'string',
+		displayOptions: {
+			show: {
+				resource: ['admin'],
+				operation: ['createTenant'],
+			},
+		},
+		default: '',
+		description: 'ID do afiliado ou código de indicação (opcional)',
+	},
+	{
+		displayName: 'Anotação Interna',
+		name: 'tenantNotes',
+		type: 'string',
+		typeOptions: { rows: 3 },
+		displayOptions: {
+			show: {
+				resource: ['admin'],
+				operation: ['createTenant', 'updateTenant'],
+			},
+		},
+		default: '',
+		placeholder: 'Lead vindo do site. Responsável: Maria.',
+		description: 'Anotação interna da empresa. Na edição, deixe vazio para não alterar (ou marque "Limpar Anotação").',
+	},
+	{
+		displayName: 'Limpar Anotação Interna',
+		name: 'clearTenantNotes',
+		type: 'boolean',
+		displayOptions: {
+			show: {
+				resource: ['admin'],
+				operation: ['updateTenant'],
+			},
+		},
+		default: false,
+		description: 'Se verdadeiro, envia notes: null para apagar a anotação interna atual da empresa',
+	},
+	{
+		displayName: 'Menu Da Empresa',
+		name: 'menuPermissions',
+		type: 'collection',
+		placeholder: 'Adicionar item de menu',
+		displayOptions: {
+			show: {
+				resource: ['admin'],
+				operation: ['updateTenant'],
+			},
+		},
+		default: {},
+		description: 'Liga ou desliga itens do menu da empresa em tempo real (itens não adicionados permanecem como estão)',
+		options: [
+			{ displayName: 'Agendamentos',           name: 'agendamentos',       type: 'boolean', default: true, description: 'Habilita ou desabilita Agendamentos no menu' },
+			{ displayName: 'Ajuda',                  name: 'ajuda',              type: 'boolean', default: true, description: 'Habilita ou desabilita Ajuda no menu' },
+			{ displayName: 'Campanha',               name: 'campanha',           type: 'boolean', default: true, description: 'Habilita ou desabilita Campanha no menu' },
+			{ displayName: 'Chat Interno',           name: 'chatinterno',        type: 'boolean', default: true, description: 'Habilita ou desabilita Chat Interno no menu' },
+			{ displayName: 'CRM',                    name: 'crm',                type: 'boolean', default: true, description: 'Habilita ou desabilita CRM no menu' },
+			{ displayName: 'Despedida',              name: 'despedida',          type: 'boolean', default: true, description: 'Habilita ou desabilita Despedida no menu' },
+			{ displayName: 'Financeiro',             name: 'financeiro',         type: 'boolean', default: true, description: 'Habilita ou desabilita Financeiro no menu' },
+			{ displayName: 'Follow-Up',              name: 'followup',           type: 'boolean', default: true, description: 'Habilita ou desabilita Follow-Up no menu' },
+			{ displayName: 'Kanban Pro',             name: 'kanbanpro',          type: 'boolean', default: true, description: 'Habilita ou desabilita Kanban Pro no menu' },
+			{ displayName: 'Mensagens Rápidas',      name: 'mensagensrapidas',   type: 'boolean', default: true, description: 'Habilita ou desabilita Mensagens Rápidas no menu' },
+			{ displayName: 'Motivo De Encerramento', name: 'motivoencerramento', type: 'boolean', default: true, description: 'Habilita ou desabilita Motivo de Encerramento no menu' },
+			{ displayName: 'Tarefas',                name: 'tarefas',            type: 'boolean', default: true, description: 'Habilita ou desabilita Tarefas no menu' },
+		],
 	},
 
 	// ============================================================
@@ -1780,10 +1945,10 @@ export const whazingDescription: INodeProperties[] = [
 		options: [
 			{ name: 'Atualizar Dados Fiscais',     value: 'updateFiscalData',  action: 'Atualizar dados fiscais do tenant' },
 			{ name: 'Autorizar NFS-E',             value: 'authorizeNfse',     action: 'Forçar autorização de uma NFS-e' },
+			{ name: 'Baixar PDF',                  value: 'downloadNfsePdf',   action: 'Baixar PDF da NFS-e' },
+			{ name: 'Baixar XML',                  value: 'downloadNfseXml',   action: 'Baixar XML da NFS-e' },
 			{ name: 'Cancelar NFS-E',              value: 'cancelNfse',        action: 'Cancelar uma NFS-e' },
 			{ name: 'Consultar Dados Fiscais',     value: 'getFiscalData',     action: 'Consultar dados fiscais do tenant' },
-			{ name: 'Download PDF',                value: 'downloadNfsePdf',   action: 'Baixar PDF da NFS-e' },
-			{ name: 'Download XML',                value: 'downloadNfseXml',   action: 'Baixar XML da NFS-e' },
 			{ name: 'Emitir / Agendar NFS-E',     value: 'scheduleNfse',      action: 'Agendar emissão de NFS-e por fatura' },
 			{ name: 'Listar NFS-E',               value: 'listNfse',          action: 'Listar notas fiscais com filtros' },
 			{ name: 'NFS-E Por Fatura',            value: 'getNfseByInvoice',  action: 'Listar NFS-e de uma fatura' },
@@ -1889,7 +2054,7 @@ export const whazingDescription: INodeProperties[] = [
 			{ displayName: 'E-Mail Fiscal',           name: 'fiscalEmail',             type: 'string',  default: '', placeholder: 'fiscal@empresa.com' },
 			{ displayName: 'Endereço',                name: 'address',                 type: 'string',  default: '' },
 			{ displayName: 'Estado (UF)',             name: 'state',                   type: 'string',  default: '', placeholder: 'SP' },
-			{ displayName: 'Habilitar Emissão NFS-E', name: 'invoiceEmissionEnabled',  type: 'boolean', default: false, description: 'Whether to enable automatic NFS-e emission for this tenant' },
+			{ displayName: 'Habilitar Emissão NFS-E', name: 'invoiceEmissionEnabled',  type: 'boolean', default: false, description: 'Habilita a emissão automática de NFS-e para esta empresa.' },
 			{ displayName: 'Nome Fiscal Da Empresa',  name: 'tenantFiscalName',       type: 'string',  default: '', placeholder: 'Empresa LTDA' },
 			{ displayName: 'Número',                  name: 'addressNumber',            type: 'string',  default: '' },
 			{ displayName: 'Telefone Fiscal',         name: 'fiscalMobilePhone',       type: 'string',  default: '', placeholder: '11999999999' },
@@ -2500,4 +2665,12 @@ export const whazingDescription: INodeProperties[] = [
 		placeholder: '5511999999999',
 		description: 'Número do WhatsApp do contato no formato internacional',
 	},
+
+	// ============================================================
+	//  CATÁLOGO & COBRANÇAS (módulos dedicados)
+	// ============================================================
+	...catalogOperations,
+	...catalogFields,
+	...chargeOperations,
+	...chargeFields,
 ];

@@ -11,6 +11,8 @@ import {
 } from 'n8n-workflow';
 
 import { whazingDescription } from './WhazingDescription';
+import { executeCatalogOperation } from './CatalogHandlers';
+import { executeChargeOperation } from './ChargeHandlers';
 import {
 	adminApiRequest,
 	formatPhoneNumber,
@@ -515,6 +517,8 @@ export class Whazing implements INodeType {
 							body:        this.getNodeParameter('body',        i, '') as string,
 							externalKey: this.getNodeParameter('externalKey', i, '') as string,
 						};
+						const telegramThreadId = String(this.getNodeParameter('telegramThreadId', i, '') ?? '').trim();
+						if (telegramThreadId) body.telegramThreadId = telegramThreadId;
 						if (ticketId) {
 							body.ticketId = ticketId;
 						} else if (number) {
@@ -531,10 +535,12 @@ export class Whazing implements INodeType {
 					} else if (operation === 'sendFile') {
 						const sendMethod = this.getNodeParameter('sendMethod', i, 'url') as string;
 						const externalKey = this.getNodeParameter('externalKey', i, '') as string;
+						const telegramThreadId = String(this.getNodeParameter('telegramThreadId', i, '') ?? '').trim();
 						const commonBody: IDataObject = {
 							body:        this.getNodeParameter('body', i, '') as string,
 							externalKey: externalKey?.trim() ? externalKey : `n8n-${Date.now()}`,
 						};
+						if (telegramThreadId) commonBody.telegramThreadId = telegramThreadId;
 						if (ticketId) {
 							commonBody.ticketId = ticketId;
 						} else if (number) {
@@ -812,6 +818,9 @@ export class Whazing implements INodeType {
 						};
 						responseData = await whazingApiRequest.call(this, 'POST', pathMap[operation], body);
 
+					} else if (operation === 'listCrmLanes') {
+						responseData = await whazingApiRequest.call(this, 'GET', '/crm');
+
 					} else if (operation.startsWith('listBy')) {
 						const val  = this.getNodeParameter('valueId', i, '') as string;
 						const type = operation.replace('listBy', '').toLowerCase();
@@ -916,6 +925,8 @@ export class Whazing implements INodeType {
 
 					if (operation === 'getStatus') {
 						responseData = await whazingApiRequest.call(this, 'GET', '/statuschannel');
+					} else if (operation === 'listGroups') {
+						responseData = await whazingApiRequest.call(this, 'GET', '/grupos');
 					} else if (operation === 'getQrCode') {
 						responseData = await whazingApiRequest.call(this, 'POST', '/qrcode', { number: null });
 					} else if (operation === 'logout') {
@@ -1139,7 +1150,7 @@ export class Whazing implements INodeType {
 						responseData = await adminApiRequest.call(this, 'GET', '', { tenantId });
 
 					} else if (operation === 'createTenant') {
-						responseData = await adminApiRequest.call(this, 'POST', '/createtenant', {
+						const createBody: IDataObject = {
 							name:       this.getNodeParameter('adminUserName', i, '') as string,
 							email:      this.getNodeParameter('adminEmail',    i, '') as string,
 							password:   this.getNodeParameter('adminPassword', i, '') as string,
@@ -1151,23 +1162,68 @@ export class Whazing implements INodeType {
 							status:     this.getNodeParameter('tenantStatus', i, 'active') as string,
 							trial:      this.getNodeParameter('tenantTrial',  i, false) as boolean,
 							affiliate:  this.getNodeParameter('tenantAffiliate', i, false) as boolean,
-						});
+						};
+						const referralId = (this.getNodeParameter('referralId', i, '') as string).trim();
+						if (referralId) createBody.referralId = referralId;
+						const notes = (this.getNodeParameter('tenantNotes', i, '') as string).trim();
+						if (notes) createBody.notes = notes;
+						responseData = await adminApiRequest.call(this, 'POST', '/createtenant', createBody);
 
 					} else if (operation === 'updateTenant') {
-						const tenantId = this.getNodeParameter('tenantId', i, '') as string;
+						const tenantId = String(this.getNodeParameter('tenantId', i, '') ?? '').trim();
 						if (tenantId === '1') throw new NodeOperationError(this.getNode(), 'O tenant ID 1 é o administrador global e não pode ser editado.', { itemIndex: i });
-						const body: IDataObject = {
-							tenantId,
-							tenantName: this.getNodeParameter('tenantName',   i, '') as string,
-							email:      this.getNodeParameter('adminEmail',   i, '') as string,
-							phone:      this.getNodeParameter('adminPhone',   i, '') as string,
-							plano:      this.getNodeParameter('planId',       i, '1') as string,
-							recurrence: this.getNodeParameter('recurrence',   i, 'MENSAL') as string,
-							status:     this.getNodeParameter('tenantStatus', i, 'active') as string,
-							trial:      this.getNodeParameter('tenantTrial',  i, false) as boolean,
-						};
-						const dueDateVal = this.getNodeParameter('dueDate', i, '') as string;
+						const body: IDataObject = { tenantId };
+
+						const tenantName = String(this.getNodeParameter('tenantName', i, '') ?? '').trim();
+						const adminEmail = String(this.getNodeParameter('adminEmail', i, '') ?? '').trim();
+						const adminPhone = String(this.getNodeParameter('adminPhone', i, '') ?? '').trim();
+						const planId     = String(this.getNodeParameter('planId',     i, '') ?? '').trim();
+						const recurrence = String(this.getNodeParameter('recurrence', i, '') ?? '').trim();
+						const status     = String(this.getNodeParameter('tenantStatus', i, '') ?? '').trim();
+						const trialRaw   = this.getNodeParameter('tenantTrial', i, '') as string | boolean;
+						const dueDateVal = String(this.getNodeParameter('dueDate',    i, '') ?? '').trim();
+						const clearNotes = this.getNodeParameter('clearTenantNotes', i, false) as boolean;
+						const notes      = String(this.getNodeParameter('tenantNotes', i, '') ?? '').trim();
+						const menuPerms  = this.getNodeParameter('menuPermissions', i, {}) as IDataObject;
+
+						if (tenantName) body.tenantName = tenantName;
+						if (adminEmail) body.email      = adminEmail;
+						if (adminPhone) body.phone      = adminPhone;
+						if (planId)     body.plano      = planId;
+						if (recurrence) body.recurrence = recurrence;
+						if (status)     body.status     = status;
+						if (typeof trialRaw === 'boolean') {
+							body.trial = trialRaw;
+						} else if (trialRaw === 'true' || trialRaw === 'false') {
+							body.trial = trialRaw === 'true';
+						}
 						if (dueDateVal) body.dueDate = dueDateVal.includes('T') ? dueDateVal : formatDateParam(dueDateVal);
+
+						if (clearNotes) {
+							body.notes = null;
+						} else if (notes) {
+							body.notes = notes;
+						}
+
+						const menuKeys = [
+							'crm', 'kanbanpro', 'chatinterno', 'mensagensrapidas',
+							'tarefas', 'despedida', 'agendamentos', 'ajuda',
+							'financeiro', 'motivoencerramento', 'campanha', 'followup',
+						];
+						for (const key of menuKeys) {
+							if (menuPerms[key] !== undefined) {
+								body[key] = Boolean(menuPerms[key]);
+							}
+						}
+
+						if (Object.keys(body).length <= 1) {
+							throw new NodeOperationError(
+								this.getNode(),
+								'Informe ao menos um campo (dados da empresa, anotação ou menu) para atualizar a empresa.',
+								{ itemIndex: i },
+							);
+						}
+
 						responseData = await adminApiRequest.call(this, 'POST', '/updatetenant', body);
 
 					} else if (operation === 'addMonth') {
@@ -1602,6 +1658,12 @@ export class Whazing implements INodeType {
 						);
 					}
 
+				} else if (resource === 'catalog') {
+					responseData = await executeCatalogOperation(this, operation, i);
+
+				} else if (resource === 'charge') {
+					responseData = await executeChargeOperation(this, operation, i);
+
 				} else {
 					throw new NodeOperationError(this.getNode(), `Recurso "${resource}" não reconhecido.`, { itemIndex: i });
 				}
@@ -1620,7 +1682,7 @@ export class Whazing implements INodeType {
 					finalError = Object.assign(
 						new Error(
 							'Credencial Whazing não encontrada ou excluída. ' +
-							'Abra as configurações deste node, clique em "Credential to connect with" ' +
+							'Abra as configurações deste node, acesse a seção de credenciais ' +
 							'e selecione ou crie uma credencial válida do tipo "Whazing API".',
 						),
 						{ cause: error },

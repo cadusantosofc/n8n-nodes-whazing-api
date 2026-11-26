@@ -142,6 +142,12 @@
                   "type": "text"
                 },
                 {
+                  "key": "telegramThreadId",
+                  "value": "3",
+                  "description": "ID do tópico Telegram (opcional; use com ticketId de um grupo Telegram)",
+                  "type": "text"
+                },
+                {
                   "key": "externalKey",
                   "value": "externalKeydd211",
                   "type": "text"
@@ -393,7 +399,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"number\": \"{{number}}\",\n  \"contents\": {\n    \"type\": \"location\",\n    \"longitude\": -27.2842864,\n    \"latitude\": -48.9243959,\n    \"name\": \"Informeurer Informatica\",\n    \"address\": \"R. Nicolau Bado, 219 - Centro, Nova Trento - SC, 88270-000\"\n  }\n}",
+              "raw": "{\n  \"number\": \"{{number}}\",\n  \"contents\": {\n    \"type\": \"location\",\n    \"longitude\": -23.5867982,\n    \"latitude\": -46.6847268,\n    \"name\": \"Google São Paulo - Edifício Pátio Victor Malzoni\",\n    \"address\": \"Av. Brig. Faria Lima, 3477 - 18º Andar - Itaim Bibi, São Paulo - SP, 04538-133\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1907,6 +1913,34 @@
       "name": "Contatos",
       "item": [
         {
+          "name": "Listar lanes do CRM (Kanban)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/crm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "crm"
+              ]
+            },
+            "description": "Retorna as lanes (colunas) do CRM clássico do tenant.\nOs IDs retornados são os mesmos usados no /updatecrm (campo \"crm\") e no /contacts/crm/{id}.\n\nResposta:\n  lanes[] → id, name, color, order, isWon, isLost, tunelId, isActive"
+          },
+          "response": []
+        },
+        {
           "name": "Set CRM no contato pelo contactId",
           "request": {
             "auth": {
@@ -3345,7 +3379,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"number\": \"{{number}}\",\n    \"contents\": {\n        \"type\": \"dinamic_button\",\n        \"text\": \"top\",\n        \"footerText\": \"footer\",\n        \"choices\": [\n            {\n                \"displayText\": \"resposta\",\n                \"id\": \"resposta\",\n                \"type\": \"reply\"\n            },\n            {\n                \"displayText\": \"Copiar Chave PIX\",\n                \"id\": \"\",\n                \"type\": \"copy\",\n                \"copyText\": \"11071697000108\"\n            },\n            {\n                \"displayText\": \"telefone\",\n                \"id\": \"\",\n                \"type\": \"call\",\n                \"phoneNumber\": \"554899416725\"\n            },\n            {\n                \"displayText\": \"site\",\n                \"id\": \"\",\n                \"type\": \"url\",\n                \"url\": \"https://www.whazing.com.br\"\n            }\n        ]\n    }\n}",
+              "raw": "{\n    \"number\": \"{{number}}\",\n    \"contents\": {\n        \"type\": \"dinamic_button\",\n        \"text\": \"top\",\n        \"footerText\": \"footer\",\n        \"choices\": [\n            {\n                \"displayText\": \"resposta\",\n                \"id\": \"resposta\",\n                \"type\": \"reply\"\n            },\n            {\n                \"displayText\": \"Copiar Chave PIX\",\n                \"id\": \"\",\n                \"type\": \"copy\",\n                \"copyText\": \"00000000000000\"\n            },\n            {\n                \"displayText\": \"telefone\",\n                \"id\": \"\",\n                \"type\": \"call\",\n                \"phoneNumber\": \"554899998888\"\n            },\n            {\n                \"displayText\": \"site\",\n                \"id\": \"\",\n                \"type\": \"url\",\n                \"url\": \"https://www.google.com.br\"\n            }\n        ]\n    }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3381,7 +3415,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"number\": \"{{number}}\",\n    \"contents\": {\n        \"type\": \"dinamic_button\",\n        \"text\": \"top\",\n        \"footerText\": \"footer\",\n        \"imageUrl\": \"https://img.freepik.com/psd-gratuitas/ilustracao-de-renderizacao-3d-isolada-do-icone-do-google_47987-9777.jpg\",\n        \"choices\": [\n            {\n                \"displayText\": \"resposta\",\n                \"id\": \"resposta\",\n                \"type\": \"reply\"\n            },\n            {\n                \"displayText\": \"Copiar Chave PIX\",\n                \"id\": \"\",\n                \"type\": \"copy\",\n                \"copyText\": \"11071697000108\"\n            },\n            {\n                \"displayText\": \"telefone\",\n                \"id\": \"\",\n                \"type\": \"call\",\n                \"phoneNumber\": \"554899416725\"\n            },\n            {\n                \"displayText\": \"site\",\n                \"id\": \"\",\n                \"type\": \"url\",\n                \"url\": \"https://www.whazing.com.br\"\n            }\n        ]\n    }\n}",
+              "raw": "{\n    \"number\": \"{{number}}\",\n    \"contents\": {\n        \"type\": \"dinamic_button\",\n        \"text\": \"top\",\n        \"footerText\": \"footer\",\n        \"imageUrl\": \"https://img.freepik.com/psd-gratuitas/ilustracao-de-renderizacao-3d-isolada-do-icone-do-google_47987-9777.jpg\",\n        \"choices\": [\n            {\n                \"displayText\": \"resposta\",\n                \"id\": \"resposta\",\n                \"type\": \"reply\"\n            },\n            {\n                \"displayText\": \"Copiar Chave PIX\",\n                \"id\": \"\",\n                \"type\": \"copy\",\n                \"copyText\": \"00000000000000\"\n            },\n            {\n                \"displayText\": \"telefone\",\n                \"id\": \"\",\n                \"type\": \"call\",\n                \"phoneNumber\": \"554899998888\"\n            },\n            {\n                \"displayText\": \"site\",\n                \"id\": \"\",\n                \"type\": \"url\",\n                \"url\": \"https://www.google.com.br\"\n            }\n        ]\n    }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3539,6 +3573,62 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "listar grupos",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/grupos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "grupos"
+              ]
+            },
+            "description": "Lista os grupos da conexão WhatsApp vinculada ao token da API externa. Não requer parâmetros adicionais."
+          },
+          "response": [
+            {
+              "name": "Grupos encontrados",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/grupos",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "grupos"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"groups\": [\n    {\n      \"name\": \"Grupo Exemplo\",\n      \"id\": \"120363000000000000\",\n      \"address\": \"120363000000000000@g.us\"\n    }\n  ],\n  \"count\": 1\n}"
+            }
+          ]
         },
         {
           "name": "qrcode",
@@ -5086,6 +5176,1663 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Catálogos",
+      "item": [
+        {
+          "name": "Listar catálogos",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/catalogs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "catalogs"
+              ]
+            },
+            "description": "Lista os catálogos da empresa do token. Cada empresa tem um catálogo (id = id da empresa). Requer Bearer token."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar catálogo",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/catalogs/{{catalogId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "catalogs",
+                "{{catalogId}}"
+              ]
+            },
+            "description": "Retorna o catálogo com personalização da vitrine e contagens de produtos, coleções e links. Catálogo de outra empresa responde 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar catálogo (personalização)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Loja da Empresa\",\n  \"primaryColor\": \"#1a73e8\",\n  \"logoUrl\": null,\n  \"company\": {\n    \"name\": \"Empresa Exemplo\",\n    \"whatsapp\": \"5511999999999\",\n    \"email\": \"contato@exemplo.com\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/catalogs/{{catalogId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "catalogs",
+                "{{catalogId}}"
+              ]
+            },
+            "description": "Edição parcial: campo ausente mantém o valor atual; \"\" ou null limpa. primaryColor aceita apenas hexadecimal de 6 dígitos. Criação/exclusão de catálogo não existem (nasce com a empresa)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Produtos",
+      "item": [
+        {
+          "name": "Listar produtos do catálogo",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/catalogs/{{catalogId}}/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "catalogs",
+                "{{catalogId}}",
+                "products"
+              ]
+            },
+            "description": "Produtos do catálogo informado no path, paginados (20 por página, máx. 100). Filtros: search, category, collectionId, isHidden, sortBy, descending, page, rowsPerPage."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar produtos",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "products"
+              ]
+            },
+            "description": "Mesma listagem de GET /catalog/catalogs/{catalogId}/products, sem repetir o catálogo no path. Aceita os mesmos filtros de query."
+          },
+          "response": []
+        },
+        {
+          "name": "Enviar imagem do produto (upload)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/products/images",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "products",
+                "images"
+              ]
+            },
+            "description": "Upload da foto do produto (multipart/form-data, campo \"image\"). Somente PNG/JPEG até 5 MB. Devolve imageUrl (caminho relativo) para usar no campo imageUrl ao criar/editar o produto. Alternativa: enviar uma URL http(s) direto em imageUrl/extraImages e a API baixa/salva localmente."
+          },
+          "response": []
+        },
+        {
+          "name": "Criar produto",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Camiseta Básica\",\n  \"description\": \"100% algodão\",\n  \"sku\": \"CAM-001\",\n  \"price\": \"49.90\",\n  \"salePrice\": \"39.90\",\n  \"currency\": \"BRL\",\n  \"link\": \"https://exemplo.com/camiseta\",\n  \"category\": \"Roupas\",\n  \"brand\": \"Exemplo\",\n  \"availability\": \"in stock\",\n  \"stock\": 25,\n  \"collectionIds\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "products"
+              ]
+            },
+            "description": "Cria um produto do catálogo local. Nome obrigatório (máx. 256), SKU único por empresa, promoção não pode superar o preço, link só http(s). imageUrl/extraImages aceitam o caminho relativo devolvido pelo upload ou uma URL http(s) — nesse caso a API baixa a imagem, valida (PNG/JPEG, 5 MB) e salva na pasta do tenant. Não publica no catálogo do WhatsApp."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar produto",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/products/{{productId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "description": "Retorna um produto do catálogo do token, com as coleções a que pertence. Produto de outra empresa responde 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar produto",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": \"59.90\",\n  \"salePrice\": \"49.90\",\n  \"isHidden\": false,\n  \"collectionIds\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/products/{{productId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "description": "Edição parcial: envie só o que deve mudar. collectionIds SUBSTITUI as coleções atuais ([] remove de todas). Vale o mesmo envio de campos internos do processo."
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir produto",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/products/{{productId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "description": "Apaga o produto do catálogo local. Não apaga a publicação no catálogo do WhatsApp; remoteStillPublished informa em quantos canais ele continua publicado."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Links",
+      "item": [
+        {
+          "name": "Listar links da vitrine",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/links",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "links"
+              ]
+            },
+            "description": "Lista os links públicos do catálogo, do mais recente para o mais antigo, com a coleção de cada um (null = catálogo inteiro)."
+          },
+          "response": []
+        },
+        {
+          "name": "Criar link da vitrine",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"collectionId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/links",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "links"
+              ]
+            },
+            "description": "Cria ou reaproveita o link público. Sem collectionId o link mostra o catálogo inteiro; com, mostra apenas a coleção. Pedir o mesmo conteúdo de novo devolve o link existente."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar link da vitrine",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/links/{{linkId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "links",
+                "{{linkId}}"
+              ]
+            },
+            "description": "Retorna um link público do catálogo. Link de outra empresa responde 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar link da vitrine",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enabled\": true,\n  \"collectionId\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/links/{{linkId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "links",
+                "{{linkId}}"
+              ]
+            },
+            "description": "Liga/desliga o link e/ou troca o conteúdo (collectionId null = catálogo inteiro). Mover para uma coleção que já tem link responde 409."
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir link da vitrine",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/links/{{linkId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "links",
+                "{{linkId}}"
+              ]
+            },
+            "description": "Apaga o link definitivamente. Para apenas desativar sem perder o endereço, use PUT com enabled=false."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Coleções",
+      "item": [
+        {
+          "name": "Listar coleções",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/collections",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "collections"
+              ]
+            },
+            "description": "Lista as coleções em ordem alfabética com a quantidade de produtos de cada uma."
+          },
+          "response": []
+        },
+        {
+          "name": "Criar coleção",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Novidades\",\n  \"productIds\": [\n    1\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/collections",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "collections"
+              ]
+            },
+            "description": "Cria a coleção. Nome obrigatório (máx. 256) e único por empresa ignorando caixa/espaços. productIds (opcional) já associa produtos existentes."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar coleção",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/collections/{{collectionId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "collections",
+                "{{collectionId}}"
+              ]
+            },
+            "description": "Retorna a coleção com os produtos que estão nela. Coleção de outra empresa responde 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar coleção",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Lançamentos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/collections/{{collectionId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "collections",
+                "{{collectionId}}"
+              ]
+            },
+            "description": "Renomeia e/ou substitui a lista de produtos da coleção. productIds SUBSTITUI o conteúdo atual — para acrescentar sem remover use POST /catalog/collections/{id}/products."
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir coleção",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/collections/{{collectionId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "collections",
+                "{{collectionId}}"
+              ]
+            },
+            "description": "Apaga a coleção. Os produtos continuam no catálogo e os links que apontavam para ela voltam a mostrar o catálogo inteiro."
+          },
+          "response": []
+        },
+        {
+          "name": "Associar produtos à coleção",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productIds\": [\n    1,\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/catalog/collections/{{collectionId}}/products",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "collections",
+                "{{collectionId}}",
+                "products"
+              ]
+            },
+            "description": "Acrescenta produtos à coleção sem remover os atuais. Todos os productIds precisam existir no tenant (outra empresa responde 404)."
+          },
+          "response": []
+        },
+        {
+          "name": "Desassociar produto da coleção",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/catalog/collections/{{collectionId}}/products/{{productId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "catalog",
+                "collections",
+                "{{collectionId}}",
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "description": "Remove apenas o vínculo do produto com a coleção — o produto continua no catálogo."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cobranças",
+      "description": "Rotas externas de cobranças. Configure base_url com /v1/api/external/<apiId> e token com o token da ApiConfig; o JWT do painel não serve.",
+      "item": [
+        {
+          "name": "Cobranças",
+          "item": [
+            {
+              "name": "Listar cobranças",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "open",
+                      "disabled": true
+                    },
+                    {
+                      "key": "excludeQuote",
+                      "value": "false",
+                      "disabled": true
+                    },
+                    {
+                      "key": "contactId",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "number",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "ticketId",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "recurrenceId",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "createdByUserId",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "from",
+                      "value": "2026-10-01",
+                      "disabled": true
+                    },
+                    {
+                      "key": "to",
+                      "value": "2026-10-31",
+                      "disabled": true
+                    },
+                    {
+                      "key": "periodField",
+                      "value": "createdAt",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "rowsPerPage",
+                      "value": "20",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "createdAt",
+                      "disabled": true
+                    },
+                    {
+                      "key": "descending",
+                      "value": "true",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Lista cobranças do tenant do token. overdue/expired são derivados na leitura. number inexistente devolve lista vazia; contactId tem prioridade."
+              },
+              "response": []
+            },
+            {
+              "name": "Criar cobrança",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"contactId\": 1,\n  \"status\": \"draft\",\n  \"description\": \"Serviço de manutenção\",\n  \"dueDate\": \"2026-11-10\",\n  \"validUntil\": \"2026-11-05\",\n  \"internalNotes\": \"Cliente pediu boleto\",\n  \"items\": [\n    {\n      \"description\": \"Peça de reposição\",\n      \"quantity\": 1,\n      \"unitPrice\": 150\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/charges",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges"
+                  ]
+                },
+                "description": "Cria em draft (padrão) ou quote. Informe contactId, number ou ticketId. Itens são obrigatórios e o total é calculado no backend."
+              },
+              "response": []
+            },
+            {
+              "name": "Detalhar cobrança",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/{{chargeId}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "{{chargeId}}"
+                  ]
+                },
+                "description": "Detalhe com itens e internalNotes. Cobrança de outro tenant responde 404."
+              },
+              "response": []
+            },
+            {
+              "name": "Editar cobrança",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Serviço de manutenção\",\n  \"dueDate\": \"2026-11-10\",\n  \"internalNotes\": \"Cliente pediu boleto\",\n  \"items\": [\n    {\n      \"description\": \"Peça de reposição\",\n      \"quantity\": 1,\n      \"unitPrice\": 150\n    }\n  ],\n  \"discount\": 0,\n  \"surcharge\": 0\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/charges/{{chargeId}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "{{chargeId}}"
+                  ]
+                },
+                "description": "Substitui os itens por inteiro. Aceita draft, quote e open; paga ou cancelada responde 409. Desconto/acréscimo exigem permissão adjust."
+              },
+              "response": []
+            },
+            {
+              "name": "Listar formas de pagamento",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/payment-options",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "payment-options"
+                  ],
+                  "query": [
+                    {
+                      "key": "baseTotal",
+                      "value": "100.00",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "Formas habilitadas com acréscimo calculado sobre baseTotal. Requer permissão create."
+              },
+              "response": []
+            },
+            {
+              "name": "Gerar link de pagamento",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/{{chargeId}}/payment-link",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "{{chargeId}}",
+                    "payment-link"
+                  ]
+                },
+                "description": "Gera o link público sem enviar WhatsApp. quote apenas publica; draft/open abre para pagamento. paid/canceled responde 409."
+              },
+              "response": []
+            },
+            {
+              "name": "Enviar cobrança",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"message\": \"Segue o link para pagamento.\",\n  \"useButton\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/charges/{{chargeId}}/send",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "{{chargeId}}",
+                    "send"
+                  ]
+                },
+                "description": "Abre/publica e envia pelo WhatsApp. Sem atendimento aberto ou pendente, retorna messageSent=false com o link."
+              },
+              "response": []
+            },
+            {
+              "name": "Dar baixa manual",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"paidAt\": \"2026-10-29\",\n  \"method\": \"pix\",\n  \"note\": \"Recebido por PIX manual\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/charges/{{chargeId}}/settle",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "{{chargeId}}",
+                    "settle"
+                  ]
+                },
+                "description": "Baixa manual integral de cobrança open."
+              },
+              "response": []
+            },
+            {
+              "name": "Cancelar cobrança",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Cliente desistiu\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/charges/{{chargeId}}/cancel",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "{{chargeId}}",
+                    "cancel"
+                  ]
+                },
+                "description": "Cancela draft, quote ou open. O link público passa a responder 404."
+              },
+              "response": []
+            },
+            {
+              "name": "Converter orçamento",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"dueDate\": \"2026-11-20\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/charges/{{chargeId}}/convert",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "{{chargeId}}",
+                    "convert"
+                  ]
+                },
+                "description": "Converte quote em cobrança e abre para pagamento. Segunda conversão responde 409."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Eventos e pagamentos",
+          "item": [
+            {
+              "name": "Listar eventos da cobrança",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/{{chargeId}}/events",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "{{chargeId}}",
+                    "events"
+                  ]
+                },
+                "description": "Timeline da cobrança, mais recente primeiro, limitada a 200. Não expõe IP nem payload bruto de webhook."
+              },
+              "response": []
+            },
+            {
+              "name": "Listar pagamentos da cobrança",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/{{chargeId}}/payments",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "{{chargeId}}",
+                    "payments"
+                  ]
+                },
+                "description": "Tentativas de pagamento no gateway, mais recentes primeiro, limitadas a 200."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Avisos",
+          "item": [
+            {
+              "name": "Prévia do aviso",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/{{chargeId}}/notices/preview",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "{{chargeId}}",
+                    "notices",
+                    "preview"
+                  ],
+                  "query": [
+                    {
+                      "key": "kind",
+                      "value": "reminder",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "Mostra a mensagem e os problemas que impedem o envio: canceled, quote, not_paid, no_channel, no_link ou no_content."
+              },
+              "response": []
+            },
+            {
+              "name": "Enviar aviso",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"kind\": \"reminder\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/charges/{{chargeId}}/notices",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "{{chargeId}}",
+                    "notices"
+                  ]
+                },
+                "description": "Envia o aviso com a configuração salva. Reenvio no mesmo minuto retorna reason=duplicate."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Recorrências",
+          "item": [
+            {
+              "name": "Listar recorrências",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/recurrences",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "recurrences"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "disabled": true
+                    },
+                    {
+                      "key": "contactId",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "number",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "rowsPerPage",
+                      "value": "20",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sortBy",
+                      "value": "createdAt",
+                      "disabled": true
+                    },
+                    {
+                      "key": "descending",
+                      "value": "true",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Lista recorrências do tenant do token."
+              },
+              "response": []
+            },
+            {
+              "name": "Criar recorrência",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"contactId\": 1,\n  \"description\": \"Mensalidade\",\n  \"frequency\": \"monthly\",\n  \"startDate\": \"2026-11-01\",\n  \"dueDay\": 10,\n  \"generateAs\": \"open\",\n  \"items\": [\n    {\n      \"description\": \"Mensalidade\",\n      \"quantity\": 1,\n      \"unitPrice\": 100\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/charges/recurrences",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "recurrences"
+                  ]
+                },
+                "description": "Cria o molde da recorrência. Nenhuma fatura é gerada aqui: a primeira ocorrência sai na data calculada pelo job de automações."
+              },
+              "response": []
+            },
+            {
+              "name": "Detalhar recorrência",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/recurrences/{{recurrenceId}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "recurrences",
+                    "{{recurrenceId}}"
+                  ]
+                },
+                "description": "Detalhe da recorrência."
+              },
+              "response": []
+            },
+            {
+              "name": "Editar recorrência",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Mensalidade\",\n  \"frequency\": \"monthly\",\n  \"startDate\": \"2026-11-01\",\n  \"dueDay\": 10,\n  \"generateAs\": \"open\",\n  \"items\": [\n    {\n      \"description\": \"Mensalidade\",\n      \"quantity\": 1,\n      \"unitPrice\": 100\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/charges/recurrences/{{recurrenceId}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "recurrences",
+                    "{{recurrenceId}}"
+                  ]
+                },
+                "description": "Payload completo: items, frequency e startDate são obrigatórios. Vale da próxima ocorrência em diante; faturas já geradas não mudam."
+              },
+              "response": []
+            },
+            {
+              "name": "Listar faturas da recorrência",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/recurrences/{{recurrenceId}}/charges",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "recurrences",
+                    "{{recurrenceId}}",
+                    "charges"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "rowsPerPage",
+                      "value": "20",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Lista as faturas geradas pela recorrência."
+              },
+              "response": []
+            },
+            {
+              "name": "Pausar recorrência",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/recurrences/{{recurrenceId}}/pause",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "recurrences",
+                    "{{recurrenceId}}",
+                    "pause"
+                  ]
+                },
+                "description": "Pausa a recorrência."
+              },
+              "response": []
+            },
+            {
+              "name": "Reativar recorrência",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/recurrences/{{recurrenceId}}/resume",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "recurrences",
+                    "{{recurrenceId}}",
+                    "resume"
+                  ]
+                },
+                "description": "Reativa a recorrência pulando o período pausado."
+              },
+              "response": []
+            },
+            {
+              "name": "Encerrar recorrência",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/charges/recurrences/{{recurrenceId}}/finish",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "charges",
+                    "recurrences",
+                    "{{recurrenceId}}",
+                    "finish"
+                  ]
+                },
+                "description": "Encerra a recorrência definitivamente. Faturas já geradas continuam como histórico."
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
     }
   ],
   "auth": {
@@ -5159,6 +6906,34 @@
     },
     {
       "key": "noteId",
+      "value": ""
+    },
+    {
+      "key": "catalogId",
+      "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "linkId",
+      "value": ""
+    },
+    {
+      "key": "collectionId",
+      "value": ""
+    },
+    {
+      "key": "chargeId",
+      "value": ""
+    },
+    {
+      "key": "recurrenceId",
+      "value": ""
+    },
+    {
+      "key": "contactId",
       "value": ""
     }
   ]

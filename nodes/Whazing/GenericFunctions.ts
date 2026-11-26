@@ -13,7 +13,7 @@ type IHttpRequestOptionsWithFormData = IHttpRequestOptions & {
 };
 
 /**
- * Formata o numero de telefone removendo caracteres não numéricos e,
+ * Formata o número de telefone removendo caracteres não numéricos e,
  * quando necessário, adiciona o prefixo brasileiro 55.
  *
  * Regras (em ordem de prioridade):
@@ -165,6 +165,12 @@ const API_MESSAGE_TRANSLATIONS: Array<[string, string]> = [
 	['item de checklist',       'Item de checklist não encontrado — verifique o ID informado'],
 	['campo text é obrigatório', 'O texto do item de checklist é obrigatório'],
 	['itemids deve ser',        'itemIds deve ser um array não vazio com os IDs na ordem desejada'],
+	['catálogo não encontrado', 'Catálogo não encontrado — verifique o ID informado'],
+	['produto não encontrado',  'Produto não encontrado — verifique o ID informado'],
+	['coleção não encontrada',  'Coleção não encontrada — verifique o ID informado'],
+	['link não encontrado',     'Link da vitrine não encontrado — verifique o ID informado'],
+	['cobrança não encontrada', 'Cobrança não encontrada — verifique o ID informado'],
+	['recorrência não encontrada', 'Recorrência não encontrada — verifique o ID informado'],
 ];
 
 /**
@@ -172,7 +178,7 @@ const API_MESSAGE_TRANSLATIONS: Array<[string, string]> = [
  * Tenta extrair o código de status e o body da resposta antes de
  * recorrer à mensagem original do erro.
  *
- * Exportada para que possa ser usada em testes unitários e em Whazing_node.ts.
+ * Exportada para que possa ser usada em testes unitários e em Whazing.node.ts.
  */
 export function translateApiError(error: unknown): string {
 	const err        = error as IHttpError | undefined;
@@ -263,7 +269,7 @@ export async function whazingApiRequest(
 	} catch (error) {
 		const orig = error as IHttpError;
 		// Cria novo erro com mensagem traduzida, mas preserva response/statusCode
-		// para que isNotFound() em Whazing_node.ts continue funcionando corretamente.
+		// para que isNotFound() em Whazing.node.ts continue funcionando corretamente.
 		const enriched = new Error(translateApiError(orig)) as IHttpError;
 		if (orig?.response)   enriched.response   = orig.response;
 		if (orig?.statusCode) enriched.statusCode = orig.statusCode;

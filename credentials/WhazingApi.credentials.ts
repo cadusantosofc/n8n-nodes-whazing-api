@@ -18,7 +18,7 @@ export class WhazingApi implements ICredentialType {
 		//  API do Canal (obrigatório)
 		// ------------------------------------------------
 		{
-			displayName: 'Base URL',
+			displayName: 'URL Base',
 			name: 'baseUrl',
 			type: 'string',
 			default: 'https://api.galaxychat.com.br/v1/api',
@@ -27,7 +27,7 @@ export class WhazingApi implements ICredentialType {
 			description: 'URL base da API do canal. Inclui o endereço até /v1/api sem barra no final.',
 		},
 		{
-			displayName: 'API Token',
+			displayName: 'Token Da API',
 			name: 'apiToken',
 			type: 'string',
 			typeOptions: { password: true },
@@ -40,16 +40,16 @@ export class WhazingApi implements ICredentialType {
 		//  API Admin (opcional — só para recurso Admin)
 		// ------------------------------------------------
 		{
-			displayName: 'Admin URL',
+			displayName: 'URL Admin',
 			name: 'adminUrl',
 			type: 'string',
 			default: 'https://api.galaxychat.com.br/v1/api/admin',
 			required: false,
 			placeholder: 'https://api.galaxychat.com.br/v1/api/admin',
-			description: 'URL da API de administração. Necessário apenas para o recurso Admin (gestão de empresas/usuários).',
+			description: 'URL da API de administração. Necessária apenas para os recursos Admin, Fatura e NFS-e (gestão de empresas/usuários).',
 		},
 		{
-			displayName: 'Admin API ID',
+			displayName: 'ID Da API Admin',
 			name: 'adminApiId',
 			type: 'string',
 			default: '',
@@ -58,7 +58,7 @@ export class WhazingApi implements ICredentialType {
 			description: 'ID da API Admin. Aparece na URL após /admin/ nas chamadas de gerenciamento.',
 		},
 		{
-			displayName: 'Admin Token',
+			displayName: 'Token Admin',
 			name: 'adminToken',
 			type: 'string',
 			typeOptions: { password: true },
