@@ -1163,9 +1163,9 @@ export class Whazing implements INodeType {
 							trial:      this.getNodeParameter('tenantTrial',  i, false) as boolean,
 							affiliate:  this.getNodeParameter('tenantAffiliate', i, false) as boolean,
 						};
-						const referralId = (this.getNodeParameter('referralId', i, '') as string).trim();
+						const referralId = String(this.getNodeParameter('referralId', i, '') ?? '').trim();
 						if (referralId) createBody.referralId = referralId;
-						const notes = (this.getNodeParameter('tenantNotes', i, '') as string).trim();
+						const notes = String(this.getNodeParameter('tenantNotes', i, '') ?? '').trim();
 						if (notes) createBody.notes = notes;
 						responseData = await adminApiRequest.call(this, 'POST', '/createtenant', createBody);
 
