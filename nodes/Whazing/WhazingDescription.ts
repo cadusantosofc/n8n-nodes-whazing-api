@@ -3,6 +3,8 @@
 import { INodeProperties } from 'n8n-workflow';
 import { catalogOperations, catalogFields } from './CatalogDescription';
 import { chargeOperations, chargeFields } from './ChargeDescription';
+import { instagramOperations, instagramFields } from './InstagramDescription';
+import { tagOperations, tagFields } from './TagDescription';
 
 export const whazingDescription: INodeProperties[] = [
 
@@ -25,7 +27,9 @@ export const whazingDescription: INodeProperties[] = [
 			{ name: 'Catálogo',                 value: 'catalog',     description: 'Catálogos, produtos, coleções e links da vitrine' },
 			{ name: 'Cobrança',                 value: 'charge',      description: 'Cobranças, orçamentos, avisos e recorrências' },
 			{ name: 'Contato',                  value: 'contact',     description: 'CRM, tags, follow-up e carteiras' },
+			{ name: 'Etiqueta',                 value: 'tag',         description: 'Criar, listar, consultar, atualizar e excluir etiquetas' },
 			{ name: 'Fatura',                   value: 'invoice',     description: 'Gerenciar faturas, pagamentos PIX e cobranças (API Admin)' },
+			{ name: 'Instagram',                value: 'instagram',   description: 'Responder comentários e enviar mensagem privada (Direct)' },
 			{ name: 'Kanban Pro',               value: 'kanban',      description: 'Boards, colunas, cards e checklists (funil)' },
 			{ name: 'Mensagens › API Oficial',  value: 'msgOfficial', description: 'Botões, listas, templates e localização (Meta)' },
 			{ name: 'Mensagens › API PLUS',     value: 'msgPlus',     description: 'Botões dinâmicos, carrossel, Pix e pagamentos' },
@@ -413,6 +417,38 @@ export const whazingDescription: INodeProperties[] = [
 		},
 		default: '',
 		description: 'ID numérico do ticket. Obrigatório — estas operações não aceitam número de telefone.',
+	},
+	{
+		displayName: 'Paginação',
+		name: 'ticketMessagePagination',
+		type: 'collection',
+		placeholder: 'Adicionar parâmetro',
+		displayOptions: {
+			show: {
+				resource: ['ticket'],
+				operation: ['listMessages', 'get'],
+			},
+		},
+		default: {},
+		description: 'Parâmetros opcionais de paginação do histórico de mensagens',
+		options: [
+			{
+				displayName: 'Mensagens Por Página',
+				name: 'rowsPerPage',
+				type: 'number',
+				typeOptions: { minValue: 1, maxValue: 100 },
+				default: 50,
+				description: 'Quantidade de mensagens por página (padrão 50, máximo 100)',
+			},
+			{
+				displayName: 'Página',
+				name: 'page',
+				type: 'number',
+				typeOptions: { minValue: 1 },
+				default: 1,
+				description: 'Página do histórico (1 retorna as mensagens mais recentes)',
+			},
+		],
 	},
 
 	// ============================================================
@@ -805,6 +841,7 @@ export const whazingDescription: INodeProperties[] = [
 										type: 'options',
 										noDataExpression: true,
 										options: [
+											{ name: 'Copiar',   value: 'copy' },
 											{ name: 'Ligar',    value: 'call' },
 											{ name: 'Resposta', value: 'reply' },
 											{ name: 'URL',      value: 'url' },
@@ -981,7 +1018,7 @@ export const whazingDescription: INodeProperties[] = [
 		type: 'boolean',
 		displayOptions: { show: { resource: ['ticket'], operation: ['setChatBot'] } },
 		default: true,
-		description: 'Ativa (verdadeiro) ou desativa (falso) o chatbot neste atendimento.',
+		description: 'Ativa (verdadeiro) ou desativa (falso) o chatbot neste atendimento',
 	},
 	{
 		displayName: 'Status Do Ticket',
@@ -2054,7 +2091,7 @@ export const whazingDescription: INodeProperties[] = [
 			{ displayName: 'E-Mail Fiscal',           name: 'fiscalEmail',             type: 'string',  default: '', placeholder: 'fiscal@empresa.com' },
 			{ displayName: 'Endereço',                name: 'address',                 type: 'string',  default: '' },
 			{ displayName: 'Estado (UF)',             name: 'state',                   type: 'string',  default: '', placeholder: 'SP' },
-			{ displayName: 'Habilitar Emissão NFS-E', name: 'invoiceEmissionEnabled',  type: 'boolean', default: false, description: 'Habilita a emissão automática de NFS-e para esta empresa.' },
+			{ displayName: 'Habilitar Emissão NFS-E', name: 'invoiceEmissionEnabled',  type: 'boolean', default: false, description: 'Habilita a emissão automática de NFS-e para esta empresa' },
 			{ displayName: 'Nome Fiscal Da Empresa',  name: 'tenantFiscalName',       type: 'string',  default: '', placeholder: 'Empresa LTDA' },
 			{ displayName: 'Número',                  name: 'addressNumber',            type: 'string',  default: '' },
 			{ displayName: 'Telefone Fiscal',         name: 'fiscalMobilePhone',       type: 'string',  default: '', placeholder: '11999999999' },
@@ -2667,10 +2704,14 @@ export const whazingDescription: INodeProperties[] = [
 	},
 
 	// ============================================================
-	//  CATÁLOGO & COBRANÇAS (módulos dedicados)
+	//  CATÁLOGO, COBRANÇAS, INSTAGRAM & ETIQUETAS (módulos dedicados)
 	// ============================================================
 	...catalogOperations,
 	...catalogFields,
 	...chargeOperations,
 	...chargeFields,
+	...instagramOperations,
+	...instagramFields,
+	...tagOperations,
+	...tagFields,
 ];

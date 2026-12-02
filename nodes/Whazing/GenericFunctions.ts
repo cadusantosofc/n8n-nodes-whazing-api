@@ -17,11 +17,13 @@ type IHttpRequestOptionsWithFormData = IHttpRequestOptions & {
  * quando necessário, adiciona o prefixo brasileiro 55.
  *
  * Regras (em ordem de prioridade):
- *  1. Se o número original começa com '+', é explicitamente internacional —
+ *  1. Se o valor contiver '@', é um JID/grupo/LID (ex.: '12036304123456@g.us',
+ *     '12345@grupo', '12345@lid') — preserva intacto.
+ *  2. Se o número original começa com '+', é explicitamente internacional —
  *     remove os caracteres não numéricos mas NÃO adiciona 55.
- *  2. Se o número limpo tem 12+ dígitos, o código de país já está presente —
+ *  3. Se o número limpo tem 12+ dígitos, o código de país já está presente —
  *     mantém como está.
- *  3. Se o número limpo tem 10 ou 11 dígitos sem '+', assume-se Brasil e
+ *  4. Se o número limpo tem 10 ou 11 dígitos sem '+', assume-se Brasil e
  *     adiciona o prefixo 55.
  *
  * Exemplos:
@@ -31,14 +33,19 @@ type IHttpRequestOptionsWithFormData = IHttpRequestOptions & {
  *  '(11) 9999-9999'      → '551199999999'    (BR sem código — adiciona 55)
  *  '5511999999999'       → '5511999999999'   (BR já formatado — mantém)
  *  '+243 82 123 4567'    → '243821234567'    (DRC — não adiciona 55)
+ *  '12036304123456@g.us' → '12036304123456@g.us' (Grupo/JID — mantém)
  */
-export function formatPhoneNumber(number: string): string {
-	if (!number) return '';
+export function formatPhoneNumber(number: string | number | null | undefined): string {
+	const raw = String(number ?? '').trim();
+	if (!raw) return '';
+
+	// Preserva JIDs de grupos/WhatsApp/LID (@g.us, @grupo, @lid, @s.whatsapp.net)
+	if (raw.includes('@')) return raw;
 
 	// Guarda se o número original era explicitamente internacional ('+...')
-	const isExplicitlyInternational = number.trimStart().startsWith('+');
+	const isExplicitlyInternational = raw.startsWith('+');
 
-	const cleaned = number.replace(/\D/g, '');
+	const cleaned = raw.replace(/\D/g, '');
 
 	if (cleaned.length === 0) return '';
 
@@ -157,6 +164,15 @@ const API_MESSAGE_TRANSLATIONS: Array<[string, string]> = [
 	['internal server error',   'Erro interno no servidor Whazing — tente novamente em instantes'],
 	['unauthorized',            'Não autorizado — verifique o token de autenticação'],
 	['forbidden',               'Acesso negado — o token não tem permissão para esta operação'],
+	['err_ig_comment_not_found', 'Comentário do Instagram não encontrado neste canal — verifique o ID informado'],
+	['err_ig_private_reply_already_sent', 'A mensagem privada deste comentário já foi enviada anteriormente'],
+	['err_ig_private_reply_window', 'Prazo de 7 dias expirado para enviar mensagem privada a este comentário'],
+	['etiqueta não encontrada', 'Etiqueta não encontrada — verifique o ID informado'],
+	['etiqueta nao encontrada', 'Etiqueta não encontrada — verifique o ID informado'],
+	['err_no_tag_found',        'Etiqueta não encontrada ou não pertence à empresa do token — verifique o ID informado'],
+	['tag not found',           'Etiqueta não encontrada — verifique o ID informado'],
+	['etiqueta já existe',      'Já existe uma etiqueta com este nome nesta empresa (409)'],
+	['etiqueta ja existe',      'Já existe uma etiqueta com este nome nesta empresa (409)'],
 	['not found',               'Recurso não encontrado (404)'],
 	['bad request',             'Requisição inválida — verifique os parâmetros enviados'],
 	['too many requests',       'Muitas requisições — aguarde antes de tentar novamente (rate limit)'],
@@ -186,6 +202,9 @@ export function translateApiError(error: unknown): string {
 	const body       = extractResponseBody(err);
 
 	// Mensagem retornada pela API no body da resposta (error pode ser boolean)
+	const apiErrorCode: string | undefined =
+		body && typeof body.code === 'string' && body.code.trim() ? body.code.trim() : undefined;
+
 	const apiRawMessage: string | undefined = (() => {
 		if (!body) return undefined;
 		for (const key of ['message', 'msg', 'detail', 'error']) {
@@ -195,7 +214,14 @@ export function translateApiError(error: unknown): string {
 		return undefined;
 	})();
 
-	// 1ª tentativa: tradução pela mensagem do body da API
+	// 1ª tentativa: tradução pelo código estruturado ou mensagem do body da API
+	if (apiErrorCode) {
+		const lowerCode = apiErrorCode.toLowerCase();
+		for (const [key, translation] of API_MESSAGE_TRANSLATIONS) {
+			if (lowerCode.includes(key)) return translation;
+		}
+	}
+
 	if (apiRawMessage) {
 		const lower = apiRawMessage.toLowerCase();
 		for (const [key, translation] of API_MESSAGE_TRANSLATIONS) {
@@ -246,7 +272,7 @@ export async function whazingApiRequest(
 	formData?: IDataObject,
 ): Promise<IDataObject> {
 	const credentials = await this.getCredentials('whazingApi');
-	const finalBaseUrl = (credentials.baseUrl as string || '').trim().replace(/\/+$/, '');
+	const finalBaseUrl = String(credentials.baseUrl ?? '').trim().replace(/\/+$/, '');
 
 	const headers: IDataObject = formData ? {} : { 'Content-Type': 'application/json' };
 	const options: IHttpRequestOptionsWithFormData = {
@@ -265,15 +291,28 @@ export async function whazingApiRequest(
 	if (Object.keys(option).length > 0) Object.assign(options, option);
 
 	try {
-		return await this.helpers.httpRequestWithAuthentication.call(this, 'whazingApi', options);
+		const response = await this.helpers.httpRequestWithAuthentication.call(this, 'whazingApi', options);
+		if (formData && typeof response === 'string') {
+			try {
+				const parsed = JSON.parse(response);
+				if (parsed !== null && typeof parsed === 'object') {
+					return parsed as IDataObject;
+				}
+			} catch {
+				/* resposta não é JSON válido */
+			}
+			return { data: response };
+		}
+		return response;
 	} catch (error) {
 		const orig = error as IHttpError;
-		// Cria novo erro com mensagem traduzida, mas preserva response/statusCode
+		// Cria novo erro com mensagem traduzida, mas preserva response/statusCode/cause
 		// para que isNotFound() em Whazing.node.ts continue funcionando corretamente.
 		const enriched = new Error(translateApiError(orig)) as IHttpError;
 		if (orig?.response)   enriched.response   = orig.response;
 		if (orig?.statusCode) enriched.statusCode = orig.statusCode;
 		if (orig?.httpCode)   enriched.httpCode   = orig.httpCode;
+		if (orig?.cause)      enriched.cause      = orig.cause;
 		throw enriched;
 	}
 }
@@ -291,21 +330,23 @@ export async function adminApiRequest(
 	qs: IDataObject = {},
 ): Promise<IDataObject> {
 	const credentials = await this.getCredentials('whazingApi');
+	const adminUrl = String(credentials.adminUrl ?? '').trim();
+	const adminApiId = String(credentials.adminApiId ?? '').trim();
 
-	if (!credentials.adminUrl || !credentials.adminApiId) {
+	if (!adminUrl || !adminApiId) {
 		throw new Error(
 			'Admin API URL e Admin API ID são necessários. Configure nas credenciais.',
 		);
 	}
 
-	let baseAdminUrl = (credentials.adminUrl as string || '').trim().replace(/\/+$/, '');
+	let baseAdminUrl = adminUrl.replace(/\/+$/, '');
 	if (path.startsWith('/external') && baseAdminUrl.includes('/external')) {
 		baseAdminUrl = baseAdminUrl.split('/external')[0];
 	}
 
 	const finalUrl = path.startsWith('/external')
 		? `${baseAdminUrl}${path}`
-		: `${baseAdminUrl}/${credentials.adminApiId}${path}`;
+		: `${baseAdminUrl}/${adminApiId}${path}`;
 
 	const options: IHttpRequestOptions = {
 		headers: {
@@ -328,6 +369,7 @@ export async function adminApiRequest(
 		if (orig?.response)   enriched.response   = orig.response;
 		if (orig?.statusCode) enriched.statusCode = orig.statusCode;
 		if (orig?.httpCode)   enriched.httpCode   = orig.httpCode;
+		if (orig?.cause)      enriched.cause      = orig.cause;
 		throw enriched;
 	}
 }

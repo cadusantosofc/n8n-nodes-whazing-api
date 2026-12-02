@@ -13,11 +13,17 @@ import {
 import { whazingDescription } from './WhazingDescription';
 import { executeCatalogOperation } from './CatalogHandlers';
 import { executeChargeOperation } from './ChargeHandlers';
+import { executeInstagramOperation } from './InstagramHandlers';
+import { executeTagOperation } from './TagHandlers';
 import {
 	adminApiRequest,
 	formatPhoneNumber,
 	whazingApiRequest,
 } from './GenericFunctions';
+
+function toTrimmedString(value: unknown): string {
+	return String(value ?? '').trim();
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Função standalone compartilhada por API Oficial e API PLUS.
@@ -77,7 +83,7 @@ async function handleApiMessage(
 	}
 
 	// Estrutura padrão body/header/footer para tipos interativos
-	const interactiveTypes = ['button', 'list', 'cta_url', 'location_request_message', 'pixbutton', 'requestpayment'];
+	const interactiveTypes = ['button', 'list', 'cta_url', 'location_request_message'];
 	// Operações que usam mídia no header (não têm campo headerText no UI)
 	const mediaHeaderOps = [
 		'sendButtonImageOfficial', 'sendButtonDynamicImagePlus',
@@ -119,24 +125,24 @@ async function handleApiMessage(
 		contents.action = { buttons: opts.getButtons() };
 
 	} else if (operation === 'sendLinkPlus') {
-		const url = ctx.getNodeParameter('url', i, '') as string;
-		if (!url?.trim()) throw new NodeOperationError(ctx.getNode(), 'A URL é obrigatória para enviar links via API Plus.', { itemIndex: i });
+		const url = toTrimmedString(ctx.getNodeParameter('url', i, ''));
+		if (!url) throw new NodeOperationError(ctx.getNode(), 'A URL é obrigatória para enviar links via API Plus.', { itemIndex: i });
 		contents.action = {
 			name: 'cta_url',
 			parameters: { display_text: ctx.getNodeParameter('buttonText', i, 'Ver Link') as string, url },
 		};
 
 	} else if (operation === 'sendLinkCta' || operation === 'sendLinkCtaPlus' || operation === 'sendLinkImageOfficial') {
-		const url = ctx.getNodeParameter('linkUrl', i, '') as string;
-		if (!url?.trim()) throw new NodeOperationError(ctx.getNode(), 'A URL é obrigatória para enviar um CTA de link.', { itemIndex: i });
+		const url = toTrimmedString(ctx.getNodeParameter('linkUrl', i, ''));
+		if (!url) throw new NodeOperationError(ctx.getNode(), 'A URL é obrigatória para enviar um CTA de link.', { itemIndex: i });
 		contents.action = {
 			name: 'cta_url',
 			parameters: { display_text: ctx.getNodeParameter('linkDisplayText', i, 'Ver mais') as string, url },
 		};
 
 	} else if (contentType === 'location_request_message') {
-		const bodyText = ctx.getNodeParameter('body', i, '') as string;
-		if (!bodyText?.trim()) throw new NodeOperationError(ctx.getNode(), 'A mensagem é obrigatória para solicitar localização.', { itemIndex: i });
+		const bodyText = toTrimmedString(ctx.getNodeParameter('body', i, ''));
+		if (!bodyText) throw new NodeOperationError(ctx.getNode(), 'A mensagem é obrigatória para solicitar localização.', { itemIndex: i });
 		contents.action = { name: 'send_location' };
 
 	} else if (operation === 'sendButtonDynamicPlus' || operation === 'sendButtonDynamicImagePlus') {
@@ -156,20 +162,20 @@ async function handleApiMessage(
 		contents.items = opts.getCarouselItems();
 
 	} else if (operation === 'sendPixButtonPlus') {
-		contents.pixKey  = ctx.getNodeParameter('pixKey',  i, '') as string;
-		contents.pixName = ctx.getNodeParameter('pixName', i, '') as string;
-		contents.pixType = ctx.getNodeParameter('pixType', i, '') as string;
+		contents.pixKey  = toTrimmedString(ctx.getNodeParameter('pixKey',  i, ''));
+		contents.pixName = toTrimmedString(ctx.getNodeParameter('pixName', i, ''));
+		contents.pixType = toTrimmedString(ctx.getNodeParameter('pixType', i, ''));
 
 	} else if (operation === 'sendRequestPaymentPlus') {
 		const amount  = Number(ctx.getNodeParameter('amount',  i, 0)) || 0;
-		const pixKey  = ctx.getNodeParameter('pixKey',  i, '') as string;
-		const pixName = ctx.getNodeParameter('pixName', i, '') as string;
-		const pixType = ctx.getNodeParameter('pixType', i, '') as string;
+		const pixKey  = toTrimmedString(ctx.getNodeParameter('pixKey',  i, ''));
+		const pixName = toTrimmedString(ctx.getNodeParameter('pixName', i, ''));
+		const pixType = toTrimmedString(ctx.getNodeParameter('pixType', i, ''));
 
-		if (amount <= 0)      throw new NodeOperationError(ctx.getNode(), 'O valor do pagamento deve ser maior que zero.', { itemIndex: i });
-		if (!pixKey?.trim())  throw new NodeOperationError(ctx.getNode(), 'A chave Pix é obrigatória.', { itemIndex: i });
-		if (!pixName?.trim()) throw new NodeOperationError(ctx.getNode(), 'O nome do beneficiário Pix é obrigatório.', { itemIndex: i });
-		if (!pixType?.trim()) throw new NodeOperationError(ctx.getNode(), 'O tipo de Pix é obrigatório.', { itemIndex: i });
+		if (amount <= 0) throw new NodeOperationError(ctx.getNode(), 'O valor do pagamento deve ser maior que zero.', { itemIndex: i });
+		if (!pixKey)     throw new NodeOperationError(ctx.getNode(), 'A chave Pix é obrigatória.', { itemIndex: i });
+		if (!pixName)    throw new NodeOperationError(ctx.getNode(), 'O nome do beneficiário Pix é obrigatório.', { itemIndex: i });
+		if (!pixType)    throw new NodeOperationError(ctx.getNode(), 'O tipo de Pix é obrigatório.', { itemIndex: i });
 
 		contents.amount   = amount;
 		contents.text     = ctx.getNodeParameter('body',         i, '') as string;
@@ -178,9 +184,9 @@ async function handleApiMessage(
 		contents.pixType  = pixType;
 		contents.title    = ctx.getNodeParameter('paymentTitle', i, '') as string;
 		contents.itemName = ctx.getNodeParameter('itemName',     i, '') as string;
-		const bCode = ctx.getNodeParameter('boletoCode', i, '') as string;
+		const bCode = toTrimmedString(ctx.getNodeParameter('boletoCode', i, ''));
 		if (bCode) contents.boletoCode = bCode;
-		const footer = ctx.getNodeParameter('footer', i, '') as string;
+		const footer = toTrimmedString(ctx.getNodeParameter('footer', i, ''));
 		if (footer) contents.footer = footer;
 
 	} else if (operation === 'sendTemplate' || operation === 'sendTemplateParams') {
@@ -194,8 +200,14 @@ async function handleApiMessage(
 		};
 	}
 
-	// Limpa footer vazio e header texto vazio
-	if (contents.footer && !(contents.footer as IDataObject).text) delete contents.footer;
+	// Limpa footer vazio e header texto vazio (requestpayment usa footer como string simples)
+	if (
+		contents.footer &&
+		typeof contents.footer === 'object' &&
+		!(contents.footer as IDataObject).text
+	) {
+		delete contents.footer;
+	}
 	if (contents.header) {
 		const header = contents.header as IDataObject;
 		if (header.type === 'text' && !header.text) delete contents.header;
@@ -245,10 +257,11 @@ function isNotFound(error: unknown): boolean {
 	);
 }
 
-/** Converte string de ID para number quando numérico. */
-function parseOptionalId(value: string): string | number | undefined {
-	if (!value?.trim()) return undefined;
-	return isNaN(Number(value)) ? value : Number(value);
+/** Converte valor de ID para number quando numérico. */
+function parseOptionalId(value: unknown): string | number | undefined {
+	const trimmed = toTrimmedString(value);
+	if (!trimmed) return undefined;
+	return isNaN(Number(trimmed)) ? trimmed : Number(trimmed);
 }
 
 /** Parseia lista de IDs (vírgula, JSON array ou array nativo do n8n). */
@@ -270,8 +283,9 @@ function parseIdList(input: string | string[] | number[] | undefined): Array<str
 }
 
 /** Normaliza campos de data para YYYY-MM-DD (formato esperado pela API). */
-function formatDateParam(value: string): string {
-	return value.includes('T') ? value.split('T')[0] : value;
+function formatDateParam(value: unknown): string {
+	const s = toTrimmedString(value);
+	return s.includes('T') ? s.split('T')[0] : s;
 }
 
 /** Aplica lista de IDs de etiquetas (labelIds) no body do Kanban. */
@@ -409,10 +423,10 @@ export class Whazing implements INodeType {
 
 				let responseData: unknown;
 
-				let number = this.getNodeParameter('number', i, '') as string;
-				number = formatPhoneNumber(number);
+				const rawNumber = this.getNodeParameter('number', i, '') as string | number;
+				const number = formatPhoneNumber(rawNumber);
 
-				const ticketId = this.getNodeParameter('ticketId', i, '') as string;
+				const ticketId = toTrimmedString(this.getNodeParameter('ticketId', i, ''));
 
 				// -----------------------------------------------------------
 				// Helpers para montar payloads complexos
@@ -449,13 +463,20 @@ export class Whazing implements INodeType {
 				const getCarouselItems = () => {
 					const col = this.getNodeParameter('carouselItems', i, { itemValues: [] }) as IDataObject;
 					return ((col.itemValues as IDataObject[]) || []).map((item) => {
-						const buttons = ((item.buttons as IDataObject)?.buttonValues as IDataObject[] || []).map((btn) => {
-							const b: IDataObject = { displayText: btn.displayText as string, type: btn.itemBtnType as string, id: btn.itemBtnType === 'reply' ? btn.value as string : '' };
-							if (btn.itemBtnType === 'url')  b.url         = btn.value as string;
-							if (btn.itemBtnType === 'call') b.phoneNumber = btn.value as string;
+						const choices = (((item.buttons as IDataObject)?.buttonValues as IDataObject[]) || []).map((btn) => {
+							const type = toTrimmedString(btn.itemBtnType);
+							const val = String(btn.value ?? '');
+							const b: IDataObject = {
+								displayText: String(btn.displayText ?? ''),
+								type,
+							};
+							if (type === 'reply') b.id = val;
+							else if (type === 'url') b.url = val;
+							else if (type === 'call') b.phoneNumber = val;
+							else if (type === 'copy') b.copyText = val;
 							return b;
 						});
-						return { text: item.text as string, image: item.image as string, buttons };
+						return { text: String(item.text ?? ''), image: String(item.image ?? ''), choices };
 					});
 				};
 
@@ -469,8 +490,12 @@ export class Whazing implements INodeType {
 						}
 						const paramsRaw = (comp.parameters as IDataObject) || { parameterValues: [] };
 						component.parameters = ((paramsRaw.parameterValues as IDataObject[]) || []).map((param) => {
-							if (param.parameterType === 'text')
-								return { type: 'text', parameter_name: param.parameter_name as string, text: param.text as string };
+							if (param.parameterType === 'text') {
+								const pObj: IDataObject = { type: 'text', text: String(param.text ?? '') };
+								const paramName = toTrimmedString(param.parameter_name);
+								if (paramName) pObj.parameter_name = paramName;
+								return pObj;
+							}
 							if (param.parameterType === 'image')
 								return { type: 'image', image: { link: param.link as string } };
 							return param;
@@ -489,8 +514,12 @@ export class Whazing implements INodeType {
 						}
 						const paramsRaw = (comp.parameters as IDataObject) || { parameterValues: [] };
 						component.parameters = ((paramsRaw.parameterValues as IDataObject[]) || []).map((param) => {
-							if (param.parameterType === 'text')
-								return { type: 'text', parameter_name: param.parameter_name as string, text: param.text as string };
+							if (param.parameterType === 'text') {
+								const pObj: IDataObject = { type: 'text', text: String(param.text ?? '') };
+								const paramName = toTrimmedString(param.parameter_name);
+								if (paramName) pObj.parameter_name = paramName;
+								return pObj;
+							}
 							if (param.parameterType === 'image')
 								return { type: 'image', image: { link: param.link as string } };
 							return param;
@@ -534,11 +563,11 @@ export class Whazing implements INodeType {
 
 					} else if (operation === 'sendFile') {
 						const sendMethod = this.getNodeParameter('sendMethod', i, 'url') as string;
-						const externalKey = this.getNodeParameter('externalKey', i, '') as string;
-						const telegramThreadId = String(this.getNodeParameter('telegramThreadId', i, '') ?? '').trim();
+						const externalKey = toTrimmedString(this.getNodeParameter('externalKey', i, ''));
+						const telegramThreadId = toTrimmedString(this.getNodeParameter('telegramThreadId', i, ''));
 						const commonBody: IDataObject = {
 							body:        this.getNodeParameter('body', i, '') as string,
-							externalKey: externalKey?.trim() ? externalKey : `n8n-${Date.now()}`,
+							externalKey: externalKey ? externalKey : `n8n-${Date.now()}`,
 						};
 						if (telegramThreadId) commonBody.telegramThreadId = telegramThreadId;
 						if (ticketId) {
@@ -554,15 +583,16 @@ export class Whazing implements INodeType {
 						}
 
 							if (sendMethod === 'url') {
-								commonBody.mediaUrl = this.getNodeParameter('mediaUrl', i, '') as string;
-								if (!commonBody.mediaUrl?.trim()) {
+								const mediaUrl = toTrimmedString(this.getNodeParameter('mediaUrl', i, ''));
+								if (!mediaUrl) {
 									throw new NodeOperationError(this.getNode(), 'A URL do arquivo é obrigatória.', { itemIndex: i });
 								}
+								commonBody.mediaUrl = mediaUrl;
 								responseData = await whazingApiRequest.call(this, 'POST', '', commonBody);
 							} else if (sendMethod === 'base64') {
-								const mediaBase64 = this.getNodeParameter('mediaBase64', i, '') as string;
-								const fileName = this.getNodeParameter('fileName', i, '') as string;
-								if (!mediaBase64?.trim() || !fileName?.trim()) {
+								const mediaBase64 = toTrimmedString(this.getNodeParameter('mediaBase64', i, ''));
+								const fileName = toTrimmedString(this.getNodeParameter('fileName', i, ''));
+								if (!mediaBase64 || !fileName) {
 									throw new NodeOperationError(this.getNode(), 'Base64 e Nome do Arquivo são obrigatórios.', { itemIndex: i });
 								}
 								commonBody.mediaMessage = {
@@ -688,6 +718,12 @@ export class Whazing implements INodeType {
 							locationBody.ticketId = ticketId;
 						} else if (number) {
 							locationBody.number = number;
+						} else {
+							throw new NodeOperationError(
+								this.getNode(),
+								'Informe o Número do WhatsApp ou o ID do Ticket para enviar a localização.',
+								{ itemIndex: i },
+							);
 						}
 						responseData = await whazingApiRequest.call(this, 'POST', '/location', locationBody);
 
@@ -768,7 +804,7 @@ export class Whazing implements INodeType {
 						responseData = await whazingApiRequest.call(this, 'POST', operation === 'create' ? '/createcontact' : '/updatecontact', body);
 
 					} else if (operation === 'get') {
-						const contactIdInput = this.getNodeParameter('contactId', i, '') as string;
+						const contactIdInput = toTrimmedString(this.getNodeParameter('contactId', i, ''));
 						if (!contactIdInput && !number) {
 							throw new NodeOperationError(this.getNode(), 'Informe o ID do Contato ou o Número do WhatsApp para consultar o contato.', { itemIndex: i });
 						}
@@ -787,15 +823,33 @@ export class Whazing implements INodeType {
 
 					} else if (operation === 'setCrm' || operation === 'setFollowup' || operation === 'setTags') {
 						const body: IDataObject = {};
-						const contactIdInput = this.getNodeParameter('contactId', i, '') as string;
+						const contactIdInput = toTrimmedString(this.getNodeParameter('contactId', i, ''));
 						if (contactIdInput) body.contactId = isNaN(Number(contactIdInput)) ? contactIdInput : Number(contactIdInput);
 						else if (ticketId)  body.ticketId  = isNaN(Number(ticketId)) ? ticketId : Number(ticketId);
-						else                body.number    = number;
+						else if (number)    body.number    = number;
+						else {
+							throw new NodeOperationError(
+								this.getNode(),
+								'Informe o ID do Contato, o ID do Ticket ou o Número do WhatsApp.',
+								{ itemIndex: i },
+							);
+						}
 
 						const val = this.getNodeParameter('valueId', i, '');
-						if (operation === 'setCrm')      body.crm      = Number(val);
-						else if (operation === 'setFollowup') body.followup = Number(val);
-						else {
+						if (operation === 'setCrm' || operation === 'setFollowup') {
+							const valStr = toTrimmedString(val);
+							if (valStr === '' || isNaN(Number(valStr))) {
+								throw new NodeOperationError(
+									this.getNode(),
+									operation === 'setCrm'
+										? 'Informe o ID numérico da etapa do CRM (ou 0 para remover).'
+										: 'Informe o ID numérico do Follow-Up (ou 0 para remover).',
+									{ itemIndex: i },
+								);
+							}
+							if (operation === 'setCrm') body.crm = Number(valStr);
+							else body.followup = Number(valStr);
+						} else {
 							if (Array.isArray(val)) {
 								body.tags = val.map((t) => (isNaN(Number(t)) ? t : Number(t)));
 							} else if (typeof val === 'string') {
@@ -822,7 +876,7 @@ export class Whazing implements INodeType {
 						responseData = await whazingApiRequest.call(this, 'GET', '/crm');
 
 					} else if (operation.startsWith('listBy')) {
-						const val  = this.getNodeParameter('valueId', i, '') as string;
+						const val  = toTrimmedString(this.getNodeParameter('valueId', i, ''));
 						const type = operation.replace('listBy', '').toLowerCase();
 						responseData = await whazingApiRequest.call(this, 'GET', `/contacts/${type}/${val}`);
 
@@ -881,12 +935,12 @@ export class Whazing implements INodeType {
 						});
 
 					} else if (operation === 'setChatBot') {
-						const ticketIdInput = this.getNodeParameter('ticketId', i, '') as string;
+						const ticketIdInput = toTrimmedString(this.getNodeParameter('ticketId', i, ''));
 						const enableChatbot = this.getNodeParameter('enableChatbot', i, true) as boolean;
 						const body: IDataObject = { ticketId: Number(ticketIdInput) };
 						if (enableChatbot) {
-							const chatbotId = this.getNodeParameter('chatbotId', i, '') as string;
-							if (!chatbotId?.trim()) {
+							const chatbotId = toTrimmedString(this.getNodeParameter('chatbotId', i, ''));
+							if (!chatbotId) {
 								throw new NodeOperationError(
 									this.getNode(),
 									'Informe o ID do ChatBot para ativar o chatbot neste ticket.',
@@ -907,8 +961,25 @@ export class Whazing implements INodeType {
 						});
 
 					} else if (operation === 'listMessages' || operation === 'get') {
-						const ticketIdInput = this.getNodeParameter('ticketId', i, '') as string;
-						responseData = await whazingApiRequest.call(this, 'GET', `/ticket/${ticketIdInput}`);
+						const ticketIdInput = String(this.getNodeParameter('ticketId', i, '') ?? '').trim();
+						if (!ticketIdInput) {
+							throw new NodeOperationError(this.getNode(), 'Informe o ID do Ticket.', { itemIndex: i });
+						}
+						const pagination = this.getNodeParameter('ticketMessagePagination', i, {}) as IDataObject;
+						const qs: IDataObject = {};
+						if (pagination.page !== undefined && pagination.page !== '') {
+							qs.page = Number(pagination.page);
+						}
+						if (pagination.rowsPerPage !== undefined && pagination.rowsPerPage !== '') {
+							qs.rowsPerPage = Number(pagination.rowsPerPage);
+						}
+						responseData = await whazingApiRequest.call(
+							this,
+							'GET',
+							`/ticket/${encodeURIComponent(ticketIdInput)}`,
+							{},
+							qs,
+						);
 
 					} else {
 						throw new NodeOperationError(
@@ -951,15 +1022,15 @@ export class Whazing implements INodeType {
 						responseData = await kanbanApiRequest(this, 'GET', '/kanban/boards');
 
 					} else if (operation === 'getColumns') {
-						const boardId = this.getNodeParameter('boardId', i, '') as string;
+						const boardId = toTrimmedString(this.getNodeParameter('boardId', i, ''));
 						responseData = await kanbanApiRequest(this, 'GET', `/kanban/boards/${boardId}/columns`);
 
 					} else if (operation === 'getCards') {
-						const boardId = this.getNodeParameter('boardId', i, '') as string;
+						const boardId = toTrimmedString(this.getNodeParameter('boardId', i, ''));
 						const qs: IDataObject = {};
-						const columnId = this.getNodeParameter('columnId', i, '') as string;
-						const priority = this.getNodeParameter('kanbanPriority', i, '') as string;
-						const contactId = this.getNodeParameter('contactId', i, '') as string;
+						const columnId = toTrimmedString(this.getNodeParameter('columnId', i, ''));
+						const priority = toTrimmedString(this.getNodeParameter('kanbanPriority', i, ''));
+						const contactId = toTrimmedString(this.getNodeParameter('contactId', i, ''));
 						const filters = this.getNodeParameter('kanbanFilters', i, {}) as IDataObject;
 
 						if (columnId) qs.columnId = columnId;
@@ -971,11 +1042,11 @@ export class Whazing implements INodeType {
 						responseData = await kanbanApiRequest(this, 'GET', `/kanban/boards/${boardId}/cards`, {}, qs);
 
 					} else if (operation === 'getCard') {
-						const cardId = this.getNodeParameter('cardId', i, '') as string;
+						const cardId = toTrimmedString(this.getNodeParameter('cardId', i, ''));
 						responseData = await kanbanApiRequest(this, 'GET', `/kanban/cards/${cardId}`);
 
 					} else if (operation === 'getContactCards') {
-						const contactIdInput = this.getNodeParameter('contactId', i, '') as string;
+						const contactIdInput = toTrimmedString(this.getNodeParameter('contactId', i, ''));
 						const qs: IDataObject = {};
 						const filters = this.getNodeParameter('kanbanFilters', i, {}) as IDataObject;
 						if (filters.includeArchived) qs.includeArchived = 'true';
@@ -986,7 +1057,7 @@ export class Whazing implements INodeType {
 						const boardIdVal = this.getNodeParameter('boardId', i, '');
 						const columnIdVal = this.getNodeParameter('columnId', i, '');
 						const contactIdVal = this.getNodeParameter('contactId', i, '');
-						const ticketIdInput = this.getNodeParameter('ticketId', i, '') as string;
+						const ticketIdInput = toTrimmedString(this.getNodeParameter('ticketId', i, ''));
 
 						if (!contactIdVal && !ticketIdInput) {
 							throw new NodeOperationError(
@@ -1020,15 +1091,15 @@ export class Whazing implements INodeType {
 						responseData = await kanbanApiRequest(this, 'POST', '/kanban/card', body);
 
 					} else if (operation === 'updateCard') {
-						const cardId = this.getNodeParameter('cardId', i, '') as string;
+						const cardId = toTrimmedString(this.getNodeParameter('cardId', i, ''));
 						const body: IDataObject = {};
 
 						const title    = this.getNodeParameter('cardTitle',      i, '') as string;
 						const priority = this.getNodeParameter('kanbanPriority', i, 'none') as string;
-						const columnId = this.getNodeParameter('columnId',       i, '') as string;
+						const columnId = toTrimmedString(this.getNodeParameter('columnId',       i, ''));
 						const note     = this.getNodeParameter('kanbanNote',     i, '') as string;
-						const assignee = this.getNodeParameter('assigneeId',     i, '') as string;
-						const dueDate  = this.getNodeParameter('kanbanDueDate',  i, '') as string;
+						const assignee = toTrimmedString(this.getNodeParameter('assigneeId',     i, ''));
+						const dueDate  = toTrimmedString(this.getNodeParameter('kanbanDueDate',  i, ''));
 						const tagsInput = this.getNodeParameter('tags', i, '') as string | string[] | number[];
 						const advanced  = this.getNodeParameter('kanbanAdvancedUpdate', i, {}) as IDataObject;
 
@@ -1052,37 +1123,38 @@ export class Whazing implements INodeType {
 						responseData = await kanbanApiRequest(this, 'PUT', `/kanban/card/${cardId}`, body);
 
 					} else if (operation === 'getChecklists') {
-						const cardId = this.getNodeParameter('cardId', i, '') as string;
+						const cardId = toTrimmedString(this.getNodeParameter('cardId', i, ''));
 						responseData = await kanbanApiRequest(this, 'GET', `/kanban/cards/${cardId}/checklists`);
 
 					} else if (operation === 'createChecklistItem') {
-						const cardId = this.getNodeParameter('cardId', i, '') as string;
-						const text   = this.getNodeParameter('checklistText', i, '') as string;
-						if (!text?.trim()) {
+						const cardId = toTrimmedString(this.getNodeParameter('cardId', i, ''));
+						const text   = toTrimmedString(this.getNodeParameter('checklistText', i, ''));
+						if (!text) {
 							throw new NodeOperationError(this.getNode(), 'O texto do item de checklist é obrigatório.', { itemIndex: i });
 						}
 						const body: IDataObject = { text };
-						const assigneeId = this.getNodeParameter('checklistAssigneeId', i, '') as string;
-						const dueDate    = this.getNodeParameter('checklistDueDate',    i, '') as string;
+						const assigneeId = toTrimmedString(this.getNodeParameter('checklistAssigneeId', i, ''));
+						const dueDate    = toTrimmedString(this.getNodeParameter('checklistDueDate',    i, ''));
 						const parsedAssignee = parseOptionalId(assigneeId);
 						if (parsedAssignee !== undefined) body.assigneeId = parsedAssignee;
 						if (dueDate) body.dueDate = formatDateParam(dueDate);
 						responseData = await kanbanApiRequest(this, 'POST', `/kanban/cards/${cardId}/checklists`, body);
 
 					} else if (operation === 'updateChecklistItem') {
-						const itemId = this.getNodeParameter('checklistItemId', i, '') as string;
+						const itemId = toTrimmedString(this.getNodeParameter('checklistItemId', i, ''));
 						const body: IDataObject = {};
-						const text = this.getNodeParameter('checklistText', i, '') as string;
-						if (text?.trim()) body.text = text;
+						const text = toTrimmedString(this.getNodeParameter('checklistText', i, ''));
+						if (text) body.text = text;
 
 						const doneAction = this.getNodeParameter('checklistDoneAction', i, 'noChange') as string;
 						if (doneAction === 'done') body.done = true;
 						else if (doneAction === 'pending') body.done = false;
 
-						const assigneeId = this.getNodeParameter('checklistAssigneeId', i, '') as string;
-						const dueDate    = this.getNodeParameter('checklistDueDate',    i, '') as string;
-						if (assigneeId !== '') {
-							body.assigneeId = assigneeId.trim() ? parseOptionalId(assigneeId) : null;
+						const rawAssigneeId = this.getNodeParameter('checklistAssigneeId', i, '');
+						const assigneeId = toTrimmedString(rawAssigneeId);
+						const dueDate    = toTrimmedString(this.getNodeParameter('checklistDueDate',    i, ''));
+						if (rawAssigneeId !== '') {
+							body.assigneeId = assigneeId ? parseOptionalId(assigneeId) : null;
 						}
 						if (dueDate) body.dueDate = formatDateParam(dueDate);
 
@@ -1097,11 +1169,11 @@ export class Whazing implements INodeType {
 						responseData = await kanbanApiRequest(this, 'PUT', `/kanban/checklists/${itemId}`, body);
 
 					} else if (operation === 'deleteChecklistItem') {
-						const itemId = this.getNodeParameter('checklistItemId', i, '') as string;
+						const itemId = toTrimmedString(this.getNodeParameter('checklistItemId', i, ''));
 						responseData = await kanbanApiRequest(this, 'DELETE', `/kanban/checklists/${itemId}`);
 
 					} else if (operation === 'reorderChecklist') {
-						const cardId = this.getNodeParameter('cardId', i, '') as string;
+						const cardId = toTrimmedString(this.getNodeParameter('cardId', i, ''));
 						const itemIdsInput = this.getNodeParameter('checklistItemIds', i, '') as string;
 						const itemIds = parseIdList(itemIdsInput);
 						if (!itemIds || itemIds.length === 0) {
@@ -1119,7 +1191,7 @@ export class Whazing implements INodeType {
 						);
 
 					} else if (operation === 'deleteCard') {
-						const cardId    = this.getNodeParameter('cardId', i, '') as string;
+						const cardId    = toTrimmedString(this.getNodeParameter('cardId', i, ''));
 						const permanent = this.getNodeParameter('permanentDelete', i, false) as boolean;
 						const qs: IDataObject = {};
 						if (permanent) qs.permanent = 'true';
@@ -1146,7 +1218,7 @@ export class Whazing implements INodeType {
 						responseData = await adminApiRequest.call(this, 'GET', '/plans');
 
 					} else if (operation === 'getTenant') {
-						const tenantId = this.getNodeParameter('tenantId', i, '') as string;
+						const tenantId = toTrimmedString(this.getNodeParameter('tenantId', i, ''));
 						responseData = await adminApiRequest.call(this, 'GET', '', { tenantId });
 
 					} else if (operation === 'createTenant') {
@@ -1156,34 +1228,34 @@ export class Whazing implements INodeType {
 							password:   this.getNodeParameter('adminPassword', i, '') as string,
 							tenantName: this.getNodeParameter('tenantName',   i, '') as string,
 							phone:      this.getNodeParameter('adminPhone',   i, '') as string,
-							plano:      this.getNodeParameter('planId',       i, '1') as string,
-							timetest:   this.getNodeParameter('timeTest',     i, '3') as string,
+							plano:      toTrimmedString(this.getNodeParameter('planId',       i, '1')),
+							timetest:   toTrimmedString(this.getNodeParameter('timeTest',     i, '3')),
 							recurrence: this.getNodeParameter('recurrence',   i, 'MENSAL') as string,
 							status:     this.getNodeParameter('tenantStatus', i, 'active') as string,
 							trial:      this.getNodeParameter('tenantTrial',  i, false) as boolean,
 							affiliate:  this.getNodeParameter('tenantAffiliate', i, false) as boolean,
 						};
-						const referralId = String(this.getNodeParameter('referralId', i, '') ?? '').trim();
+						const referralId = toTrimmedString(this.getNodeParameter('referralId', i, ''));
 						if (referralId) createBody.referralId = referralId;
-						const notes = String(this.getNodeParameter('tenantNotes', i, '') ?? '').trim();
+						const notes = toTrimmedString(this.getNodeParameter('tenantNotes', i, ''));
 						if (notes) createBody.notes = notes;
 						responseData = await adminApiRequest.call(this, 'POST', '/createtenant', createBody);
 
 					} else if (operation === 'updateTenant') {
-						const tenantId = String(this.getNodeParameter('tenantId', i, '') ?? '').trim();
+						const tenantId = toTrimmedString(this.getNodeParameter('tenantId', i, ''));
 						if (tenantId === '1') throw new NodeOperationError(this.getNode(), 'O tenant ID 1 é o administrador global e não pode ser editado.', { itemIndex: i });
 						const body: IDataObject = { tenantId };
 
-						const tenantName = String(this.getNodeParameter('tenantName', i, '') ?? '').trim();
-						const adminEmail = String(this.getNodeParameter('adminEmail', i, '') ?? '').trim();
-						const adminPhone = String(this.getNodeParameter('adminPhone', i, '') ?? '').trim();
-						const planId     = String(this.getNodeParameter('planId',     i, '') ?? '').trim();
-						const recurrence = String(this.getNodeParameter('recurrence', i, '') ?? '').trim();
-						const status     = String(this.getNodeParameter('tenantStatus', i, '') ?? '').trim();
+						const tenantName = toTrimmedString(this.getNodeParameter('tenantName', i, ''));
+						const adminEmail = toTrimmedString(this.getNodeParameter('adminEmail', i, ''));
+						const adminPhone = toTrimmedString(this.getNodeParameter('adminPhone', i, ''));
+						const planId     = toTrimmedString(this.getNodeParameter('planId',     i, ''));
+						const recurrence = toTrimmedString(this.getNodeParameter('recurrence', i, ''));
+						const status     = toTrimmedString(this.getNodeParameter('tenantStatus', i, ''));
 						const trialRaw   = this.getNodeParameter('tenantTrial', i, '') as string | boolean;
-						const dueDateVal = String(this.getNodeParameter('dueDate',    i, '') ?? '').trim();
+						const dueDateVal = toTrimmedString(this.getNodeParameter('dueDate',    i, ''));
 						const clearNotes = this.getNodeParameter('clearTenantNotes', i, false) as boolean;
-						const notes      = String(this.getNodeParameter('tenantNotes', i, '') ?? '').trim();
+						const notes      = toTrimmedString(this.getNodeParameter('tenantNotes', i, ''));
 						const menuPerms  = this.getNodeParameter('menuPermissions', i, {}) as IDataObject;
 
 						if (tenantName) body.tenantName = tenantName;
@@ -1227,16 +1299,16 @@ export class Whazing implements INodeType {
 						responseData = await adminApiRequest.call(this, 'POST', '/updatetenant', body);
 
 					} else if (operation === 'addMonth') {
-						const tenantId = this.getNodeParameter('tenantId', i, '') as string;
+						const tenantId = toTrimmedString(this.getNodeParameter('tenantId', i, ''));
 						if (tenantId === '1') throw new NodeOperationError(this.getNode(), 'O tenant ID 1 é o administrador global e não pode ser editado.', { itemIndex: i });
 						responseData = await adminApiRequest.call(this, 'POST', '/addMonth', { tenantId });
 
 					} else if (operation === 'listUsers') {
-						const tenantId = this.getNodeParameter('tenantId', i, '') as string;
+						const tenantId = toTrimmedString(this.getNodeParameter('tenantId', i, ''));
 						responseData = await adminApiRequest.call(this, 'GET', `/users/${tenantId}`);
 
 					} else if (operation === 'changePassword') {
-						const userId = this.getNodeParameter('userId', i, '') as string;
+						const userId = toTrimmedString(this.getNodeParameter('userId', i, ''));
 						if (userId === '1') throw new NodeOperationError(this.getNode(), 'O usuário ID 1 é o administrador global e não pode ter a senha alterada.', { itemIndex: i });
 						responseData = await adminApiRequest.call(this, 'POST', '/users', {
 							userId,
@@ -1248,7 +1320,7 @@ export class Whazing implements INodeType {
 				} else if (resource === 'invoice') {
 
 					if (operation === 'getInvoices') {
-						const tenantId = this.getNodeParameter('tenantId', i, '') as string;
+						const tenantId = toTrimmedString(this.getNodeParameter('tenantId', i, ''));
 						const status = this.getNodeParameter('invoiceStatusFilter', i, 'all') as string;
 						const qs: IDataObject = {};
 						if (status && status !== 'all') {
@@ -1257,11 +1329,11 @@ export class Whazing implements INodeType {
 						responseData = await adminApiRequest.call(this, 'GET', `/invoices/${tenantId}`, {}, qs);
 
 					} else if (operation === 'getInvoicesOpen') {
-						const tenantId = this.getNodeParameter('tenantId', i, '') as string;
+						const tenantId = toTrimmedString(this.getNodeParameter('tenantId', i, ''));
 						responseData = await adminApiRequest.call(this, 'GET', `/invoices/${tenantId}/open`);
 
 					} else if (operation === 'generatePaymentPix') {
-						const invoiceId = this.getNodeParameter('invoiceId', i, '') as string;
+						const invoiceId = toTrimmedString(this.getNodeParameter('invoiceId', i, ''));
 						const price = this.getNodeParameter('invoicePrice', i, 0) as number;
 						const body: IDataObject = {};
 						if (price > 0) {
@@ -1270,14 +1342,14 @@ export class Whazing implements INodeType {
 						responseData = await adminApiRequest.call(this, 'POST', `/invoices/${invoiceId}/payment`, body);
 
 					} else if (operation === 'markPaidManual') {
-						const invoiceId = this.getNodeParameter('invoiceId', i, '') as string;
+						const invoiceId = toTrimmedString(this.getNodeParameter('invoiceId', i, ''));
 						responseData = await adminApiRequest.call(this, 'POST', `/invoices/${invoiceId}/paid`);
 
 					} else if (operation === 'createInvoiceAvulsa') {
 						const body: IDataObject = {
-							tenantId: this.getNodeParameter('tenantId', i, '') as string,
+							tenantId: toTrimmedString(this.getNodeParameter('tenantId', i, '')),
 							value: this.getNodeParameter('invoiceValue', i, 0) as number,
-							dueDate: formatDateParam(this.getNodeParameter('invoiceDueDate', i, '') as string),
+							dueDate: formatDateParam(this.getNodeParameter('invoiceDueDate', i, '')),
 						};
 						const detail = this.getNodeParameter('invoiceDetail', i, '') as string;
 						if (detail) body.detail = detail;
@@ -1286,24 +1358,24 @@ export class Whazing implements INodeType {
 						responseData = await adminApiRequest.call(this, 'POST', '/invoices/create', body);
 
 					} else if (operation === 'updateInvoice') {
-						const invoiceId = this.getNodeParameter('invoiceId', i, '') as string;
+						const invoiceId = toTrimmedString(this.getNodeParameter('invoiceId', i, ''));
 						const body: IDataObject = {};
 						const detail = this.getNodeParameter('invoiceDetail', i, '') as string;
 						if (detail) body.detail = detail;
 						const value = this.getNodeParameter('invoiceValueOptional', i, 0) as number;
 						if (value > 0) body.value = value;
-						const dueDate = this.getNodeParameter('invoiceDueDateOptional', i, '') as string;
+						const dueDate = toTrimmedString(this.getNodeParameter('invoiceDueDateOptional', i, ''));
 						if (dueDate) body.dueDate = formatDateParam(dueDate);
 						const status = this.getNodeParameter('invoiceStatus', i, '') as string;
 						if (status) body.status = status;
 						responseData = await adminApiRequest.call(this, 'PUT', `/invoices/${invoiceId}`, body);
 
 					} else if (operation === 'deleteInvoice') {
-						const invoiceId = this.getNodeParameter('invoiceId', i, '') as string;
+						const invoiceId = toTrimmedString(this.getNodeParameter('invoiceId', i, ''));
 						responseData = await adminApiRequest.call(this, 'DELETE', `/invoices/${invoiceId}`);
 
 					} else if (operation === 'recreateInvoices') {
-						const tenantId = this.getNodeParameter('tenantId', i, '') as string;
+						const tenantId = toTrimmedString(this.getNodeParameter('tenantId', i, ''));
 						responseData = await adminApiRequest.call(this, 'POST', `/invoices/${tenantId}/recreate`);
 
 					} else {
@@ -1317,11 +1389,11 @@ export class Whazing implements INodeType {
 					// ===========================================================
 
 					if (operation === 'getFiscalData') {
-						const tenantId = this.getNodeParameter('tenantId', i, '') as string;
+						const tenantId = toTrimmedString(this.getNodeParameter('tenantId', i, ''));
 						responseData = await adminApiRequest.call(this, 'GET', `/nfse/fiscal/${tenantId}`);
 
 					} else if (operation === 'updateFiscalData') {
-						const tenantId  = this.getNodeParameter('tenantId',   i, '') as string;
+						const tenantId   = toTrimmedString(this.getNodeParameter('tenantId',   i, ''));
 						const fiscalData = this.getNodeParameter('fiscalData', i, {}) as IDataObject;
 						const body: IDataObject = {};
 						if (fiscalData.tenantFiscalName)              body.tenantFiscalName       = fiscalData.tenantFiscalName;
@@ -1344,45 +1416,45 @@ export class Whazing implements INodeType {
 						if (filters.tenantId)   qs.tenantId   = filters.tenantId;
 						if (filters.status)     qs.status     = filters.status;
 						if (filters.invoiceId)  qs.invoiceId  = filters.invoiceId;
-						if (filters.startDate)  qs.startDate  = formatDateParam(filters.startDate as string);
-						if (filters.endDate)    qs.endDate    = formatDateParam(filters.endDate as string);
+						if (filters.startDate)  qs.startDate  = formatDateParam(filters.startDate);
+						if (filters.endDate)    qs.endDate    = formatDateParam(filters.endDate);
 						if (filters.pageNumber) qs.pageNumber = filters.pageNumber;
 						if (filters.pageSize)   qs.pageSize   = filters.pageSize;
 						responseData = await adminApiRequest.call(this, 'GET', '/nfse', {}, qs);
 
 					} else if (operation === 'getNfse') {
-						const nfseId = this.getNodeParameter('nfseId', i, '') as string;
+						const nfseId = toTrimmedString(this.getNodeParameter('nfseId', i, ''));
 						responseData = await adminApiRequest.call(this, 'GET', `/nfse/${nfseId}`);
 
 					} else if (operation === 'getNfseByInvoice') {
-						const invoiceId = this.getNodeParameter('invoiceId', i, '') as string;
+						const invoiceId = toTrimmedString(this.getNodeParameter('invoiceId', i, ''));
 						responseData = await adminApiRequest.call(this, 'GET', `/nfse/invoices/${invoiceId}`);
 
 					} else if (operation === 'scheduleNfse') {
-						const invoiceId     = this.getNodeParameter('invoiceId',        i, '') as string;
-						const effectiveDate = this.getNodeParameter('nfseEffectiveDate', i, '') as string;
+						const invoiceId     = toTrimmedString(this.getNodeParameter('invoiceId',        i, ''));
+						const effectiveDate = toTrimmedString(this.getNodeParameter('nfseEffectiveDate', i, ''));
 						const body: IDataObject = {};
-						if (effectiveDate) body.effectiveDate = formatDateParam(effectiveDate as string);
+						if (effectiveDate) body.effectiveDate = formatDateParam(effectiveDate);
 						responseData = await adminApiRequest.call(this, 'POST', `/nfse/invoices/${invoiceId}/schedule`, body);
 
 					} else if (operation === 'authorizeNfse') {
-						const nfseId = this.getNodeParameter('nfseId', i, '') as string;
+						const nfseId = toTrimmedString(this.getNodeParameter('nfseId', i, ''));
 						responseData = await adminApiRequest.call(this, 'POST', `/nfse/${nfseId}/authorize`);
 
 					} else if (operation === 'cancelNfse') {
-						const nfseId = this.getNodeParameter('nfseId', i, '') as string;
+						const nfseId = toTrimmedString(this.getNodeParameter('nfseId', i, ''));
 						responseData = await adminApiRequest.call(this, 'POST', `/nfse/${nfseId}/cancel`);
 
 					} else if (operation === 'syncNfse') {
-						const nfseId = this.getNodeParameter('nfseId', i, '') as string;
+						const nfseId = toTrimmedString(this.getNodeParameter('nfseId', i, ''));
 						responseData = await adminApiRequest.call(this, 'POST', `/nfse/${nfseId}/sync`);
 
 					} else if (operation === 'downloadNfsePdf') {
-						const nfseId = this.getNodeParameter('nfseId', i, '') as string;
+						const nfseId = toTrimmedString(this.getNodeParameter('nfseId', i, ''));
 						responseData = await adminApiRequest.call(this, 'GET', `/nfse/${nfseId}/download/pdf`);
 
 					} else if (operation === 'downloadNfseXml') {
-						const nfseId = this.getNodeParameter('nfseId', i, '') as string;
+						const nfseId = toTrimmedString(this.getNodeParameter('nfseId', i, ''));
 						responseData = await adminApiRequest.call(this, 'GET', `/nfse/${nfseId}/download/xml`);
 
 					} else {
@@ -1414,8 +1486,8 @@ export class Whazing implements INodeType {
 								number, body: this.getNodeParameter('scheduleBody', i, '') as string, scheduledAt,
 							};
 							if (sendMethod === 'url') {
-								const mediaUrl = this.getNodeParameter('scheduleMediaUrl', i, '') as string;
-								if (!mediaUrl?.trim()) throw new NodeOperationError(this.getNode(), 'A URL da mídia é obrigatória.', { itemIndex: i });
+								const mediaUrl = toTrimmedString(this.getNodeParameter('scheduleMediaUrl', i, ''));
+								if (!mediaUrl) throw new NodeOperationError(this.getNode(), 'A URL da mídia é obrigatória.', { itemIndex: i });
 								responseData = await whazingApiRequest.call(this, 'POST', '/schedule', { ...commonFields, mediaUrl });
 							} else {
 								const binaryPropertyName = this.getNodeParameter('scheduleBinaryPropertyName', i, 'data') as string;
@@ -1434,8 +1506,8 @@ export class Whazing implements INodeType {
 							}
 
 						} else if (messageType === 'template') {
-							const templateName = this.getNodeParameter('scheduleTemplateName', i, '') as string;
-							if (!templateName?.trim()) throw new NodeOperationError(this.getNode(), 'Informe o Nome do Template para o agendamento.', { itemIndex: i });
+							const templateName = toTrimmedString(this.getNodeParameter('scheduleTemplateName', i, ''));
+							if (!templateName) throw new NodeOperationError(this.getNode(), 'Informe o Nome do Template para o agendamento.', { itemIndex: i });
 							const body: IDataObject = {
 								number,
 								messageType: 'template',
@@ -1447,8 +1519,8 @@ export class Whazing implements INodeType {
 							responseData = await whazingApiRequest.call(this, 'POST', '/schedule', body);
 
 						} else if (messageType === 'buttons') {
-							const buttonsText = this.getNodeParameter('scheduleButtonsText', i, '') as string;
-							if (!buttonsText?.trim()) throw new NodeOperationError(this.getNode(), 'Informe a Mensagem dos Botões para o agendamento.', { itemIndex: i });
+							const buttonsText = toTrimmedString(this.getNodeParameter('scheduleButtonsText', i, ''));
+							if (!buttonsText) throw new NodeOperationError(this.getNode(), 'Informe a Mensagem dos Botões para o agendamento.', { itemIndex: i });
 							const body: IDataObject = {
 								number,
 								messageType: 'buttons',
@@ -1459,7 +1531,7 @@ export class Whazing implements INodeType {
 						}
 
 					} else if (operation === 'getSchedule') {
-						const scheduleId = this.getNodeParameter('scheduleId', i, '') as string;
+						const scheduleId = toTrimmedString(this.getNodeParameter('scheduleId', i, ''));
 						responseData = await whazingApiRequest.call(this, 'GET', `/schedule/${scheduleId}`);
 
 					} else if (operation === 'listSchedules') {
@@ -1470,7 +1542,7 @@ export class Whazing implements INodeType {
 						responseData = await whazingApiRequest.call(this, 'GET', '/schedules', {}, qs);
 
 					} else if (operation === 'deleteSchedule') {
-						const scheduleId = this.getNodeParameter('scheduleId', i, '') as string;
+						const scheduleId = toTrimmedString(this.getNodeParameter('scheduleId', i, ''));
 						responseData = await whazingApiRequest.call(this, 'DELETE', `/schedule/${scheduleId}`);
 
 					} else {
@@ -1486,43 +1558,46 @@ export class Whazing implements INodeType {
 						responseData = await whazingApiRequest.call(this, 'GET', '/agenda/calendars');
 
 					} else if (operation === 'listProfessionals') {
-						const calendarId = this.getNodeParameter('calendarId', i, '') as string;
+						const calendarId = toTrimmedString(this.getNodeParameter('calendarId', i, ''));
 						const qs: IDataObject = {};
 						if (calendarId) qs.calendarId = calendarId;
 						responseData = await whazingApiRequest.call(this, 'GET', '/agenda/professionals', {}, qs);
 
 					} else if (operation === 'listServices') {
-						const professionalId = this.getNodeParameter('professionalId', i, '') as string;
+						const professionalId = toTrimmedString(this.getNodeParameter('professionalId', i, ''));
 						const qs: IDataObject = {};
 						if (professionalId) qs.professionalId = professionalId;
 						responseData = await whazingApiRequest.call(this, 'GET', '/agenda/services', {}, qs);
 
 					} else if (operation === 'createAppointment') {
 						const mode = this.getNodeParameter('appointmentMode', i, 'service') as string;
-						const startAt = this.getNodeParameter('startAt', i, '') as string;
+						const startAt = toTrimmedString(this.getNodeParameter('startAt', i, ''));
 						if (!startAt) throw new NodeOperationError(this.getNode(), 'Informe o horário de Início do compromisso.', { itemIndex: i });
 
+						const calendarIdRaw = this.getNodeParameter('calendarId', i, '');
+						const professionalIdRaw = this.getNodeParameter('professionalId', i, '');
 						const body: IDataObject = {
-							calendarId: this.getNodeParameter('calendarId', i, '') as string,
-							professionalId: this.getNodeParameter('professionalId', i, '') as string,
+							calendarId: parseOptionalId(calendarIdRaw) ?? toTrimmedString(calendarIdRaw),
+							professionalId: parseOptionalId(professionalIdRaw) ?? toTrimmedString(professionalIdRaw),
 							startAt,
 						};
 						const notes = this.getNodeParameter('appointmentNotes', i, '') as string;
 						if (notes) body.notes = notes;
 
 						if (mode === 'service') {
-							body.calendarServiceId = this.getNodeParameter('calendarServiceId', i, '') as string;
+							const serviceIdRaw = this.getNodeParameter('calendarServiceId', i, '');
+							body.calendarServiceId = parseOptionalId(serviceIdRaw) ?? toTrimmedString(serviceIdRaw);
 							if (number) body.number = number;
 						} else {
 							body.title = this.getNodeParameter('appointmentTitle', i, '') as string;
-							const endAt = this.getNodeParameter('endAt', i, '') as string;
+							const endAt = toTrimmedString(this.getNodeParameter('endAt', i, ''));
 							if (!endAt) throw new NodeOperationError(this.getNode(), 'Informe o horário de Fim do compromisso no modo manual.', { itemIndex: i });
 							body.endAt = endAt;
 						}
 						responseData = await whazingApiRequest.call(this, 'POST', '/agenda', body);
 
 					} else if (operation === 'getAppointment') {
-						const agendaId = this.getNodeParameter('agendaId', i, '') as string;
+						const agendaId = toTrimmedString(this.getNodeParameter('agendaId', i, ''));
 						responseData = await whazingApiRequest.call(this, 'GET', `/agenda/${agendaId}`);
 
 					} else if (operation === 'listAppointments') {
@@ -1534,10 +1609,10 @@ export class Whazing implements INodeType {
 						responseData = await whazingApiRequest.call(this, 'GET', '/agenda', {}, qs);
 
 					} else if (operation === 'updateAppointment') {
-						const agendaId = this.getNodeParameter('agendaId', i, '') as string;
+						const agendaId = toTrimmedString(this.getNodeParameter('agendaId', i, ''));
 						const body: IDataObject = {};
-						const startAt = this.getNodeParameter('startAt', i, '') as string;
-						const endAt   = this.getNodeParameter('endAt',   i, '') as string;
+						const startAt = toTrimmedString(this.getNodeParameter('startAt', i, ''));
+						const endAt   = toTrimmedString(this.getNodeParameter('endAt',   i, ''));
 						const notes   = this.getNodeParameter('appointmentNotes', i, '') as string;
 						if (startAt) body.startAt = startAt;
 						if (endAt)   body.endAt   = endAt;
@@ -1545,7 +1620,7 @@ export class Whazing implements INodeType {
 						responseData = await whazingApiRequest.call(this, 'PUT', `/agenda/${agendaId}`, body);
 
 					} else if (operation === 'deleteAppointment') {
-						const agendaId = this.getNodeParameter('agendaId', i, '') as string;
+						const agendaId = toTrimmedString(this.getNodeParameter('agendaId', i, ''));
 						responseData = await whazingApiRequest.call(this, 'DELETE', `/agenda/${agendaId}`);
 
 					} else {
@@ -1575,22 +1650,22 @@ export class Whazing implements INodeType {
 
 					if (operation === 'createNote') {
 						const targetType = this.getNodeParameter('noteTargetType', i, 'ticketId') as string;
-						const noteText = this.getNodeParameter('note', i, '') as string;
-						if (!noteText?.trim()) {
+						const noteText = toTrimmedString(this.getNodeParameter('note', i, ''));
+						if (!noteText) {
 							throw new NodeOperationError(this.getNode(), 'O texto da anotação é obrigatório.', { itemIndex: i });
 						}
 
 						const body: IDataObject = { note: noteText };
 
 						if (targetType === 'ticketId') {
-							const ticketIdInput = this.getNodeParameter('ticketId', i, '') as string;
-							if (!ticketIdInput?.trim()) {
+							const ticketIdInput = toTrimmedString(this.getNodeParameter('ticketId', i, ''));
+							if (!ticketIdInput) {
 								throw new NodeOperationError(this.getNode(), 'Informe o ID do Ticket para criar a anotação.', { itemIndex: i });
 							}
 							body.ticketId = Number(ticketIdInput);
 						} else {
-							const numInput = this.getNodeParameter('number', i, '') as string;
-							if (!numInput?.trim()) {
+							const numInput = toTrimmedString(this.getNodeParameter('number', i, ''));
+							if (!numInput) {
 								throw new NodeOperationError(this.getNode(), 'Informe o Número do WhatsApp para criar a anotação.', { itemIndex: i });
 							}
 							body.number = formatPhoneNumber(numInput);
@@ -1613,41 +1688,41 @@ export class Whazing implements INodeType {
 						responseData = await whazingApiRequest.call(this, 'POST', '/ticketnote', body);
 
 					} else if (operation === 'getNote') {
-						const noteId = this.getNodeParameter('noteId', i, '') as string;
-						if (!noteId?.trim()) {
+						const noteId = toTrimmedString(this.getNodeParameter('noteId', i, ''));
+						if (!noteId) {
 							throw new NodeOperationError(this.getNode(), 'Informe o ID da Anotação para consultar.', { itemIndex: i });
 						}
-						responseData = await whazingApiRequest.call(this, 'GET', `/ticketnote/${noteId.trim()}`);
+						responseData = await whazingApiRequest.call(this, 'GET', `/ticketnote/${encodeURIComponent(noteId)}`);
 
 					} else if (operation === 'deleteNote') {
-						const noteId = this.getNodeParameter('noteId', i, '') as string;
-						if (!noteId?.trim()) {
+						const noteId = toTrimmedString(this.getNodeParameter('noteId', i, ''));
+						if (!noteId) {
 							throw new NodeOperationError(this.getNode(), 'Informe o ID da Anotação para apagar.', { itemIndex: i });
 						}
-						responseData = await whazingApiRequest.call(this, 'DELETE', `/ticketnote/${noteId.trim()}`);
+						responseData = await whazingApiRequest.call(this, 'DELETE', `/ticketnote/${encodeURIComponent(noteId)}`);
 
 					} else if (operation === 'listByTicket') {
-						const ticketIdInput = this.getNodeParameter('ticketId', i, '') as string;
-						if (!ticketIdInput?.trim()) {
+						const ticketIdInput = toTrimmedString(this.getNodeParameter('ticketId', i, ''));
+						if (!ticketIdInput) {
 							throw new NodeOperationError(this.getNode(), 'Informe o ID do Ticket para listar as anotações.', { itemIndex: i });
 						}
-						responseData = await whazingApiRequest.call(this, 'GET', `/ticketnote/ticket/${ticketIdInput.trim()}`);
+						responseData = await whazingApiRequest.call(this, 'GET', `/ticketnote/ticket/${encodeURIComponent(ticketIdInput)}`);
 
 					} else if (operation === 'listByContact') {
 						const lookupBy = this.getNodeParameter('contactLookupBy', i, 'contactId') as string;
 						if (lookupBy === 'number') {
-							const numInput = this.getNodeParameter('number', i, '') as string;
-							if (!numInput?.trim()) {
+							const numInput = toTrimmedString(this.getNodeParameter('number', i, ''));
+							if (!numInput) {
 								throw new NodeOperationError(this.getNode(), 'Informe o Número do WhatsApp do contato.', { itemIndex: i });
 							}
 							const formatted = formatPhoneNumber(numInput);
 							responseData = await whazingApiRequest.call(this, 'GET', '/ticketnote/contact/', {}, { number: formatted });
 						} else {
-							const contactIdInput = this.getNodeParameter('contactId', i, '') as string;
-							if (!contactIdInput?.trim()) {
+							const contactIdInput = toTrimmedString(this.getNodeParameter('contactId', i, ''));
+							if (!contactIdInput) {
 								throw new NodeOperationError(this.getNode(), 'Informe o ID do Contato para listar as anotações.', { itemIndex: i });
 							}
-							responseData = await whazingApiRequest.call(this, 'GET', `/ticketnote/contact/${contactIdInput.trim()}`);
+							responseData = await whazingApiRequest.call(this, 'GET', `/ticketnote/contact/${encodeURIComponent(contactIdInput)}`);
 						}
 
 					} else {
@@ -1664,12 +1739,22 @@ export class Whazing implements INodeType {
 				} else if (resource === 'charge') {
 					responseData = await executeChargeOperation(this, operation, i);
 
+				} else if (resource === 'instagram') {
+					responseData = await executeInstagramOperation(this, operation, i);
+
+				} else if (resource === 'tag') {
+					responseData = await executeTagOperation(this, operation, i);
+
 				} else {
 					throw new NodeOperationError(this.getNode(), `Recurso "${resource}" não reconhecido.`, { itemIndex: i });
 				}
 
+				const normalizedResponse =
+					responseData === undefined || responseData === null || responseData === ''
+						? { success: true }
+						: responseData;
 				const executionData = this.helpers
-					.returnJsonArray(responseData as IDataObject[])
+					.returnJsonArray(normalizedResponse as IDataObject[])
 					.map((json) => ({ json: json as IDataObject, pairedItem: { item: i } }));
 				returnData.push(...executionData);
 

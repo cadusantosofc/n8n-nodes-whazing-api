@@ -31,7 +31,7 @@
                 {
                   "key": "media",
                   "type": "file",
-                  "src": "/home/durans/Downloads/577.pdf"
+                  "src": "/home/user/Downloads/577.pdf"
                 },
                 {
                   "key": "body",
@@ -80,7 +80,7 @@
                 {
                   "key": "media",
                   "type": "file",
-                  "src": "/home/durans/Downloads/577.pdf"
+                  "src": "/home/user/Downloads/577.pdf"
                 },
                 {
                   "key": "body",
@@ -129,7 +129,7 @@
                 {
                   "key": "media",
                   "type": "file",
-                  "src": "/home/durans/Downloads/577.pdf"
+                  "src": "/home/user/Downloads/577.pdf"
                 },
                 {
                   "key": "body",
@@ -626,7 +626,7 @@
                 {
                   "key": "media",
                   "type": "file",
-                  "src": "/home/durans/Downloads/577.pdf"
+                  "src": "/home/user/Downloads/577.pdf"
                 },
                 {
                   "key": "body",
@@ -1558,15 +1558,28 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/ticket/4990",
+              "raw": "{{base_url}}/ticket/4990?page=1&rowsPerPage=50",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "ticket",
                 "4990"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Página do histórico. 1 = mensagens mais recentes."
+                },
+                {
+                  "key": "rowsPerPage",
+                  "value": "50",
+                  "description": "Mensagens por página (padrão 50, máximo 100)."
+                }
               ]
-            }
+            },
+            "description": "Lista paginada das mensagens de um ticket. A página 1 traz as mensagens mais recentes; dentro de cada página a ordem é crescente (mais antiga primeiro). Para caminhar para trás no histórico, aumente page enquanto hasMore for true. A resposta traz messages, count, hasMore, page e rowsPerPage."
           },
           "response": []
         }
@@ -6833,6 +6846,288 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Instagram",
+      "description": "Ações em comentários do Instagram. O canal é o amarrado ao token, então nenhuma rota pede o id do canal. O commentId é o comment.id do evento de webhook instagram.comment.created.\n\nMENSAGEM PRIVADA: o Instagram aceita uma única por comentário, até 7 dias depois dele, e ela não abre a janela de 24 horas — a janela só abre quando a pessoa responde, e conta a partir da resposta dela. Depois disso, use o envio normal de mensagem do atendimento.",
+      "item": [
+        {
+          "name": "responder comentário",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"commentId\": \"{{commentId}}\",\n  \"message\": \"Obrigado pelo comentário!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/instagram/comment/reply",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instagram",
+                "comment",
+                "reply"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "mensagem privada ao comentário",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"commentId\": \"{{commentId}}\",\n  \"message\": \"Te mandei os detalhes aqui no Direct!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/instagram/comment/private-reply",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "instagram",
+                "comment",
+                "private-reply"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Etiquetas",
+      "item": [
+        {
+          "name": "Listar etiquetas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tags",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tags"
+              ]
+            },
+            "description": "Lista as etiquetas da empresa do token, em ordem alfabética. Sem isActive vêm todas (ativas e inativas)."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar somente etiquetas ativas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tags?isActive=true",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tags"
+              ],
+              "query": [
+                {
+                  "key": "isActive",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "isActive=true lista só as ativas; isActive=false, só as inativas."
+          },
+          "response": []
+        },
+        {
+          "name": "Criar etiqueta",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tag\": \"Lead quente\",\n  \"color\": \"#FF8800\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/tags",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tags"
+              ]
+            },
+            "description": "Cria a etiqueta e responde 201. O campo do nome é \"tag\" (não existe \"name\" nem \"description\"). color é opcional (sem ela fica #ffffff) e precisa ser hexadecimal. O nome é único por empresa, ignorando maiúsculas e acentos: nome repetido responde 409 e nada é alterado."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar etiqueta",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tags/{{tagId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tags",
+                "{{tagId}}"
+              ]
+            },
+            "description": "Etiqueta de outra empresa responde 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Atualizar etiqueta",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tag\": \"Lead morno\",\n  \"color\": \"#1565C0\",\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/tags/{{tagId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tags",
+                "{{tagId}}"
+              ]
+            },
+            "description": "Só os campos enviados mudam. tenantId e userId no corpo são ignorados. Renomear para um nome já usado responde 409."
+          },
+          "response": []
+        },
+        {
+          "name": "Excluir etiqueta",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/tags/{{tagId}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tags",
+                "{{tagId}}"
+              ]
+            },
+            "description": "Exclui a etiqueta e os vínculos dela com os contatos (os contatos continuam existindo). Atendimentos mostram as etiquetas do contato, então deixam de aparecer no filtro por essa etiqueta. Não tem desfazer."
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "auth": {
@@ -6934,6 +7229,14 @@
     },
     {
       "key": "contactId",
+      "value": ""
+    },
+    {
+      "key": "tagId",
+      "value": ""
+    },
+    {
+      "key": "commentId",
       "value": ""
     }
   ]
