@@ -20,20 +20,20 @@ Consulte o registro detalhado da versão atual em [`UPDATE_CHANGELOG.md`](UPDATE
 
 | Recurso | Descrição |
 |---|---|
-| **Mensagens › Baileys** | Envio de texto, arquivo (URL, Base64 ou upload binário), sticker, botões, localização, contato e envio via parâmetros, com suporte opcional a `telegramThreadId`. |
-| **Mensagens › API Oficial** | Botões, botões com imagem/vídeo/documento, listas, links CTA, carrossel, templates com ou sem parâmetros e solicitação de localização (Meta/WABA). |
-| **Mensagens › API PLUS** | Botões, botões dinâmicos, listas, links CTA, carrossel (com suporte a resposta, URL, ligação e copiar), botão Pix e solicitação de pagamento. |
+| **Mensagens › Baileys** | Envio de texto, arquivo (URL, Base64 ou upload binário), sticker (upload binário, Base64 ou URL), botões, localização, contato e envio via parâmetros, com suporte opcional a `telegramThreadId`. |
+| **Mensagens › API Oficial** | Botões, botões com imagem/vídeo/documento, listas, links CTA, carrossel (imagem por Base64, upload binário ou URL), templates com ou sem parâmetros e solicitação de localização (Meta/WABA). |
+| **Mensagens › API PLUS** | Botões, botões dinâmicos, listas, links CTA, carrossel (imagem por Base64, upload binário ou URL, com botões de resposta, URL, ligação e copiar), botão Pix e solicitação de pagamento. |
 | **Instagram** | Resposta pública a comentários e envio de mensagem privada (Direct) para quem comentou. |
 | **Etiqueta** | Listagem (todas, apenas ativas ou apenas inativas), criação, consulta, atualização parcial e exclusão de etiquetas (`/tags`). |
 | **Ticket** | Criação, consulta por número ou ID, alteração de fila, atendente, status, chatbot e listagem paginada de mensagens do ticket. |
 | **Anotações (Ticket Notes)** | Criação, consulta, exclusão e listagem de anotações internas por ticket ou contato, com menções a usuários e equipes. |
 | **Contato** | Criação, atualização, consulta, validação de número WhatsApp, gestão de CRM, follow-up, tags, carteiras e listagem de lanes do CRM. |
 | **Canal** | Status da conexão, geração de QR Code, listagem de grupos WhatsApp, desconexão e reinício de sessão. |
-| **Catálogo** | Gestão de catálogos, produtos, upload de imagens, coleções e links públicos da vitrine (22 operações). |
+| **Catálogo** | Gestão de catálogos, produtos, upload de imagens (upload binário, Base64 ou URL), coleções e links públicos da vitrine (22 operações). |
 | **Cobrança** | Cobranças, orçamentos, links de pagamento, envio no WhatsApp, baixa manual, eventos, pagamentos, avisos e recorrências (22 operações). |
 | **Kanban Pro** | Boards, colunas, cards (bot e atualização avançada), checklists e reordenação. |
 | **Agenda** | Calendários, profissionais, serviços e criação, consulta, listagem, atualização e cancelamento de compromissos. |
-| **Agendamento De Mensagem** | Criação (texto, mídia, template oficial ou botões), consulta, listagem e cancelamento de mensagens agendadas. |
+| **Agendamento De Mensagem** | Criação (texto, mídia via upload binário/URL/Base64, template oficial ou botões), consulta, listagem e cancelamento de mensagens agendadas. |
 | **SMS** | Envio direto de mensagens via SMS (`/sendsms`). |
 | **Admin** | Gestão multi-tenant de empresas (criação, edição parcial com notas internas e permissões de menu), planos, renovação e usuários (API Admin). |
 | **Fatura** | Listagem, cobranças avulsas, geração de QR Code/PIX, baixa manual, edição, exclusão e recriação de faturas (API Admin). |

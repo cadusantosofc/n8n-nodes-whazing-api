@@ -170,16 +170,55 @@ export const catalogFields: INodeProperties[] = [
 
 	// ── Upload de Imagem do Produto ────────────────────────────
 	{
+		displayName: 'Origem Da Imagem',
+		name: 'uploadImageMethod',
+		type: 'options',
+		noDataExpression: true,
+		displayOptions: {
+			show: { resource: ['catalog'], operation: ['uploadProductImage'] },
+		},
+		options: [
+			{ name: 'Base64',           value: 'base64' },
+			{ name: 'Binário (Upload)', value: 'binary' },
+			{ name: 'URL',              value: 'url' },
+		],
+		default: 'binary',
+		description: 'Origem da imagem PNG ou JPEG (máx. 5 MB) para enviar ao catálogo.',
+	},
+	{
 		displayName: 'Propriedade Binária Da Imagem',
 		name: 'binaryPropertyName',
 		type: 'string',
 		required: true,
 		displayOptions: {
-			show: { resource: ['catalog'], operation: ['uploadProductImage'] },
+			show: { resource: ['catalog'], operation: ['uploadProductImage'], uploadImageMethod: ['binary'] },
 		},
 		default: 'data',
 		placeholder: 'data',
 		description: 'Nome do campo binário do item anterior contendo a imagem PNG ou JPEG (máx. 5 MB).',
+	},
+	{
+		displayName: 'URL Da Imagem',
+		name: 'productImageUrl',
+		type: 'string',
+		required: true,
+		displayOptions: {
+			show: { resource: ['catalog'], operation: ['uploadProductImage'], uploadImageMethod: ['url'] },
+		},
+		default: '',
+		placeholder: 'https://exemplo.com/produto.jpg',
+		description: 'URL HTTP/HTTPS da imagem do produto',
+	},
+	{
+		displayName: 'Imagem (Base64)',
+		name: 'productImageBase64',
+		type: 'string',
+		required: true,
+		displayOptions: {
+			show: { resource: ['catalog'], operation: ['uploadProductImage'], uploadImageMethod: ['base64'] },
+		},
+		default: '',
+		description: 'Conteúdo da imagem em Base64 (com ou sem prefixo data:image/...;base64,)',
 	},
 
 	// ── Listagem de Produtos (filtros) ─────────────────────────

@@ -34,6 +34,11 @@ function createMockExecuteCtx(params = {}, opts = {}) {
 				Array.isArray(data)
 					? data.map((d) => ({ json: d }))
 					: [{ json: data }],
+			assertBinaryData: (_i, prop) => ({
+				fileName: `${prop}.png`,
+				mimeType: 'image/png',
+			}),
+			getBinaryDataBuffer: async () => Buffer.from('PNG_BIN'),
 			httpRequestWithAuthentication: async (_credName, options) => {
 				calls.push(options);
 				if (Object.prototype.hasOwnProperty.call(opts, 'mockResponse')) {
@@ -43,6 +48,12 @@ function createMockExecuteCtx(params = {}, opts = {}) {
 			},
 			httpRequest: async (options) => {
 				adminCalls.push(options);
+				if (options.encoding === 'arraybuffer') {
+					return {
+						body: Buffer.from('IMG_URL_BYTES'),
+						headers: { 'content-type': 'image/jpeg' },
+					};
+				}
 				if (Object.prototype.hasOwnProperty.call(opts, 'mockResponse')) {
 					return opts.mockResponse;
 				}
@@ -97,6 +108,10 @@ test('translateApiError traduz status HTTP e mensagens da API para PT-BR', () =>
 	assert.match(
 		translateApiError({ statusCode: 404, response: { data: { error: 'ERR_NO_TAG_FOUND' } } }),
 		/Etiqueta não encontrada ou não pertence à empresa do token/,
+	);
+	assert.match(
+		translateApiError({ statusCode: 403, response: { data: { error: 'ERR_SESSION_NOT_AUTH_TOKEN' } } }),
+		/Token inválido ou sessão não autenticada/,
 	);
 });
 
@@ -414,5 +429,42 @@ test('Whazing.execute corrige payloads de PixButton, RequestPayment, Carrossel, 
 		);
 		const result = await node.execute.call(ctx);
 		assert.deepEqual(result, [[{ json: { json: { success: true } }, pairedItem: { item: 0 } }]]);
+	}
+
+	// 9. Carrossel com URL e Binário convertidos automaticamente para data URI Base64
+	{
+		const { ctx, calls } = createMockExecuteCtx({
+			resource: 'msgPlus',
+			operation: 'sendCarouselPlus',
+			number: '5511999999999',
+			body: 'Ofertas',
+			carouselItems: {
+				itemValues: [
+					{ text: 'Via URL', imageSource: 'url', imageUrl: 'https://exemplo.com/foto.jpg' },
+					{ text: 'Via Binário', imageSource: 'binary', binaryPropertyName: 'foto' },
+				],
+			},
+		});
+		await node.execute.call(ctx);
+		const items = calls[0].body.contents.items;
+		assert.equal(items[0].image, `data:image/jpeg;base64,${Buffer.from('IMG_URL_BYTES').toString('base64')}`);
+		assert.equal(items[1].image, `data:image/png;base64,${Buffer.from('PNG_BIN').toString('base64')}`);
+	}
+
+	// 10. Sticker via URL envia multipart/form-data com buffer baixado
+	{
+		const { ctx, calls } = createMockExecuteCtx({
+			resource: 'msgBaileys',
+			operation: 'sendSticker',
+			number: '5511999999999',
+			stickerSendMethod: 'url',
+			stickerMediaUrl: 'https://exemplo.com/fig.webp',
+		});
+		await node.execute.call(ctx);
+		assert.match(calls[0].headers['Content-Type'], /^multipart\/form-data; boundary=/);
+		const multipartText = Buffer.from(calls[0].body).toString('utf8');
+		assert.match(multipartText, /name="sticker"\r\n\r\ntrue/);
+		assert.match(multipartText, /name="number"\r\n\r\n5511999999999/);
+		assert.match(multipartText, /name="media"; filename="fig\.webp"[\s\S]*IMG_URL_BYTES/);
 	}
 });

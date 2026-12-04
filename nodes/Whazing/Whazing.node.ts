@@ -17,7 +17,11 @@ import { executeInstagramOperation } from './InstagramHandlers';
 import { executeTagOperation } from './TagHandlers';
 import {
 	adminApiRequest,
+	decodeBase64Input,
+	downloadFileFromUrl,
 	formatPhoneNumber,
+	IMediaPart,
+	resolveMediaDataUrl,
 	whazingApiRequest,
 } from './GenericFunctions';
 
@@ -41,7 +45,7 @@ async function handleApiMessage(
 		getButtons:            () => IDataObject[];
 		getSections:           () => IDataObject[];
 		getDynamicButtons:     () => IDataObject[];
-		getCarouselItems:      () => IDataObject[];
+		getCarouselItems:      () => Promise<IDataObject[]>;
 		getTemplateComponents: () => IDataObject[];
 	},
 ): Promise<unknown> {
@@ -159,7 +163,7 @@ async function handleApiMessage(
 
 	} else if (operation === 'sendCarouselPlus' || operation === 'sendCarouselOfficial') {
 		contents.text  = ctx.getNodeParameter('body', i, '') as string;
-		contents.items = opts.getCarouselItems();
+		contents.items = await opts.getCarouselItems();
 
 	} else if (operation === 'sendPixButtonPlus') {
 		contents.pixKey  = toTrimmedString(ctx.getNodeParameter('pixKey',  i, ''));
@@ -460,9 +464,11 @@ export class Whazing implements INodeType {
 					});
 				};
 
-				const getCarouselItems = () => {
+				const getCarouselItems = async (): Promise<IDataObject[]> => {
 					const col = this.getNodeParameter('carouselItems', i, { itemValues: [] }) as IDataObject;
-					return ((col.itemValues as IDataObject[]) || []).map((item) => {
+					const rawItems = (col.itemValues as IDataObject[]) || [];
+					const resolved: IDataObject[] = [];
+					for (const item of rawItems) {
 						const choices = (((item.buttons as IDataObject)?.buttonValues as IDataObject[]) || []).map((btn) => {
 							const type = toTrimmedString(btn.itemBtnType);
 							const val = String(btn.value ?? '');
@@ -476,8 +482,15 @@ export class Whazing implements INodeType {
 							else if (type === 'copy') b.copyText = val;
 							return b;
 						});
-						return { text: String(item.text ?? ''), image: String(item.image ?? ''), choices };
-					});
+						const image = await resolveMediaDataUrl(this, i, {
+							source: toTrimmedString(item.imageSource || 'base64'),
+							base64: String(item.image ?? ''),
+							url: String(item.imageUrl ?? ''),
+							binaryPropertyName: String(item.binaryPropertyName ?? 'data'),
+						});
+						resolved.push({ text: String(item.text ?? ''), image, choices });
+					}
+					return resolved;
 				};
 
 				const getTemplateComponents = () => {
@@ -678,17 +691,39 @@ export class Whazing implements INodeType {
 						responseData = await whazingApiRequest.call(this, 'POST', '/apioficial', body);
 
 					} else if (operation === 'sendSticker') {
-						const binaryPropertyName = this.getNodeParameter('binaryPropertyName', i, 'data') as string;
-						const binaryData = this.helpers.assertBinaryData(i, binaryPropertyName);
+						const stickerMethod = toTrimmedString(this.getNodeParameter('stickerSendMethod', i, 'binary')) || 'binary';
+						let mediaPart: IMediaPart;
+						if (stickerMethod === 'url') {
+							const url = toTrimmedString(this.getNodeParameter('stickerMediaUrl', i, ''));
+							const downloaded = await downloadFileFromUrl(this, url, 'sticker.webp', 'image/webp');
+							mediaPart = {
+								value: downloaded.buffer,
+								options: { filename: downloaded.fileName, contentType: downloaded.contentType },
+							};
+						} else if (stickerMethod === 'base64') {
+							const b64 = toTrimmedString(this.getNodeParameter('stickerMediaBase64', i, ''));
+							const decoded = decodeBase64Input(b64, 'image/webp', 'sticker.webp');
+							mediaPart = {
+								value: decoded.buffer,
+								options: { filename: decoded.fileName, contentType: decoded.contentType },
+							};
+						} else {
+							const binaryPropertyName = toTrimmedString(this.getNodeParameter('binaryPropertyName', i, 'data')) || 'data';
+							const binaryData = this.helpers.assertBinaryData(i, binaryPropertyName);
+							mediaPart = {
+								value: await this.helpers.getBinaryDataBuffer(i, binaryPropertyName),
+								options: {
+									filename: binaryData.fileName || 'sticker.webp',
+									contentType: binaryData.mimeType || 'image/webp',
+								},
+							};
+						}
 						// Postman: ticketId e number são mutuamente exclusivos também no form-data
 						const formData: IDataObject = {
 							body:        'sticker',
 							sticker:     'true',
-							externalKey: this.getNodeParameter('externalKey', i, '') as string,
-							media: {
-								value: await this.helpers.getBinaryDataBuffer(i, binaryPropertyName),
-								options: { filename: binaryData.fileName, contentType: binaryData.mimeType },
-							},
+							externalKey: toTrimmedString(this.getNodeParameter('externalKey', i, '')),
+							media:       mediaPart,
 						};
 						if (ticketId) {
 							formData.ticketId = ticketId;
@@ -1485,25 +1520,39 @@ export class Whazing implements INodeType {
 							const commonFields: IDataObject = {
 								number, body: this.getNodeParameter('scheduleBody', i, '') as string, scheduledAt,
 							};
+							let mediaPart: IMediaPart;
 							if (sendMethod === 'url') {
 								const mediaUrl = toTrimmedString(this.getNodeParameter('scheduleMediaUrl', i, ''));
 								if (!mediaUrl) throw new NodeOperationError(this.getNode(), 'A URL da mídia é obrigatória.', { itemIndex: i });
-								responseData = await whazingApiRequest.call(this, 'POST', '/schedule', { ...commonFields, mediaUrl });
+								const downloaded = await downloadFileFromUrl(this, mediaUrl, 'arquivo');
+								mediaPart = {
+									value: downloaded.buffer,
+									options: { filename: downloaded.fileName, contentType: downloaded.contentType },
+								};
+							} else if (sendMethod === 'base64') {
+								const b64 = toTrimmedString(this.getNodeParameter('scheduleMediaBase64', i, ''));
+								const fName = toTrimmedString(this.getNodeParameter('scheduleMediaFileName', i, 'arquivo.png')) || 'arquivo.png';
+								const decoded = decodeBase64Input(b64, 'application/octet-stream', fName);
+								mediaPart = {
+									value: decoded.buffer,
+									options: { filename: decoded.fileName, contentType: decoded.contentType },
+								};
 							} else {
 								const binaryPropertyName = this.getNodeParameter('scheduleBinaryPropertyName', i, 'data') as string;
 								const binaryData = this.helpers.assertBinaryData(i, binaryPropertyName);
-								const formData: IDataObject = {
-									...commonFields,
-									media: {
-										value: await this.helpers.getBinaryDataBuffer(i, binaryPropertyName),
-										options: {
-											filename: binaryData.fileName || 'arquivo',
-											contentType: binaryData.mimeType || 'application/octet-stream',
-										},
+								mediaPart = {
+									value: await this.helpers.getBinaryDataBuffer(i, binaryPropertyName),
+									options: {
+										filename: binaryData.fileName || 'arquivo',
+										contentType: binaryData.mimeType || 'application/octet-stream',
 									},
 								};
-								responseData = await whazingApiRequest.call(this, 'POST', '/schedule', {}, {}, undefined, {}, undefined, formData);
 							}
+							const formData: IDataObject = {
+								...commonFields,
+								media: mediaPart,
+							};
+							responseData = await whazingApiRequest.call(this, 'POST', '/schedule', {}, {}, undefined, {}, undefined, formData);
 
 						} else if (messageType === 'template') {
 							const templateName = toTrimmedString(this.getNodeParameter('scheduleTemplateName', i, ''));

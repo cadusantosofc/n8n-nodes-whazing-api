@@ -1,5 +1,10 @@
 import { IDataObject, IExecuteFunctions, NodeOperationError } from 'n8n-workflow';
-import { whazingApiRequest } from './GenericFunctions';
+import {
+	decodeBase64Input,
+	downloadFileFromUrl,
+	IMediaPart,
+	whazingApiRequest,
+} from './GenericFunctions';
 
 function getStr(ctx: IExecuteFunctions, name: string, i: number, fallback = ''): string {
 	return String(ctx.getNodeParameter(name, i, fallback) ?? fallback).trim();
@@ -81,17 +86,34 @@ export async function executeCatalogOperation(
 	}
 
 	if (operation === 'uploadProductImage') {
-		const binaryPropertyName = ctx.getNodeParameter('binaryPropertyName', i, 'data') as string;
-		const binaryData = ctx.helpers.assertBinaryData(i, binaryPropertyName);
-		const formData: IDataObject = {
-			image: {
+		const method = getStr(ctx, 'uploadImageMethod', i, 'binary');
+		let imagePart: IMediaPart;
+		if (method === 'url') {
+			const url = getStr(ctx, 'productImageUrl', i);
+			const downloaded = await downloadFileFromUrl(ctx, url, 'produto.jpg', 'image/jpeg');
+			imagePart = {
+				value: downloaded.buffer,
+				options: { filename: downloaded.fileName, contentType: downloaded.contentType },
+			};
+		} else if (method === 'base64') {
+			const b64 = getStr(ctx, 'productImageBase64', i);
+			const decoded = decodeBase64Input(b64, 'image/jpeg', 'produto.jpg');
+			imagePart = {
+				value: decoded.buffer,
+				options: { filename: decoded.fileName, contentType: decoded.contentType },
+			};
+		} else {
+			const binaryPropertyName = getStr(ctx, 'binaryPropertyName', i, 'data');
+			const binaryData = ctx.helpers.assertBinaryData(i, binaryPropertyName);
+			imagePart = {
 				value: await ctx.helpers.getBinaryDataBuffer(i, binaryPropertyName),
 				options: {
 					filename: binaryData.fileName || 'produto.jpg',
 					contentType: binaryData.mimeType || 'image/jpeg',
 				},
-			},
-		};
+			};
+		}
+		const formData: IDataObject = { image: imagePart };
 		return whazingApiRequest.call(ctx, 'POST', '/catalog/products/images', {}, {}, undefined, {}, undefined, formData);
 	}
 

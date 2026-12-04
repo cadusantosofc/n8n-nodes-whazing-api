@@ -170,6 +170,11 @@ const API_MESSAGE_TRANSLATIONS: Array<[string, string]> = [
 	['etiqueta não encontrada', 'Etiqueta não encontrada — verifique o ID informado'],
 	['etiqueta nao encontrada', 'Etiqueta não encontrada — verifique o ID informado'],
 	['err_no_tag_found',        'Etiqueta não encontrada ou não pertence à empresa do token — verifique o ID informado'],
+	['err_session_not_auth_token', 'Token inválido ou sessão não autenticada — verifique o Token Da API nas credenciais do Whazing'],
+	['err_wapp_not_initialized', 'Conexão WhatsApp offline ou não inicializada — reconecte o canal no painel do Whazing'],
+	['err_no_whatsapp_found',   'Conexão WhatsApp não encontrada para esta empresa'],
+	['err_channel_not_supported_groups', 'Este tipo de canal não suporta listagem de grupos'],
+	['err_fetch_wapp_groups',   'Falha ao consultar os grupos no provedor WhatsApp'],
 	['tag not found',           'Etiqueta não encontrada — verifique o ID informado'],
 	['etiqueta já existe',      'Já existe uma etiqueta com este nome nesta empresa (409)'],
 	['etiqueta ja existe',      'Já existe uma etiqueta com este nome nesta empresa (409)'],
@@ -285,7 +290,9 @@ export async function whazingApiRequest(
 	if (Object.keys(body).length > 0)  options.body     = body;
 	if (Object.keys(qs).length > 0)    options.qs       = qs;
 	if (formData) {
-		options.formData = formData;
+		const multipart = buildMultipartBody(formData);
+		headers['Content-Type'] = multipart.contentType;
+		options.body = multipart.body;
 		options.json = false;
 	}
 	if (Object.keys(option).length > 0) Object.assign(options, option);
@@ -372,4 +379,241 @@ export async function adminApiRequest(
 		if (orig?.cause)      enriched.cause      = orig.cause;
 		throw enriched;
 	}
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Helpers de mídia (URL, Base64 e Binário)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface IMediaPart {
+	value: Uint8Array;
+	options: {
+		filename: string;
+		contentType: string;
+	};
+}
+
+declare const Buffer:
+	| {
+			from(data: Uint8Array | string, encoding?: string): Uint8Array;
+			concat(list: Uint8Array[]): Uint8Array;
+			isBuffer(value: unknown): boolean;
+	  }
+	| undefined;
+
+function toNodeBuffer(bytes: Uint8Array): Uint8Array {
+	if (typeof Buffer !== 'undefined' && !Buffer.isBuffer(bytes)) {
+		return Buffer.from(bytes);
+	}
+	return bytes;
+}
+
+function encodeUtf8(str: string): Uint8Array {
+	if (typeof Buffer !== 'undefined') {
+		return Buffer.from(str, 'utf8');
+	}
+	const bytes: number[] = [];
+	for (let i = 0; i < str.length; i++) {
+		const code = str.charCodeAt(i);
+		if (code < 0x80) bytes.push(code);
+		else if (code < 0x800) bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+		else bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+	}
+	return new Uint8Array(bytes);
+}
+
+function concatBytes(chunks: Uint8Array[]): Uint8Array {
+	if (typeof Buffer !== 'undefined' && typeof Buffer.concat === 'function') {
+		return Buffer.concat(chunks);
+	}
+	let total = 0;
+	for (const c of chunks) total += c.length;
+	const out = new Uint8Array(total);
+	let offset = 0;
+	for (const c of chunks) {
+		out.set(c, offset);
+		offset += c.length;
+	}
+	return out;
+}
+
+function buildMultipartBody(formData: IDataObject): { body: Uint8Array; contentType: string } {
+	const boundary = `----n8nWhazingBoundary${Date.now().toString(16)}${Math.random().toString(16).slice(2, 10)}`;
+	const chunks: Uint8Array[] = [];
+	const crlf = encodeUtf8('\r\n');
+
+	for (const [key, val] of Object.entries(formData)) {
+		if (val === undefined || val === null) continue;
+		const safeKey = key.replace(/"/g, '_');
+
+		if (typeof val === 'object' && 'value' in val && (val as unknown as IMediaPart).value !== undefined) {
+			const part = val as unknown as IMediaPart;
+			const filename = String(part.options?.filename || 'arquivo').replace(/"/g, '_');
+			const mime = String(part.options?.contentType || 'application/octet-stream');
+			chunks.push(
+				encodeUtf8(
+					`--${boundary}\r\nContent-Disposition: form-data; name="${safeKey}"; filename="${filename}"\r\nContent-Type: ${mime}\r\n\r\n`,
+				),
+			);
+			chunks.push(part.value);
+			chunks.push(crlf);
+		} else {
+			chunks.push(
+				encodeUtf8(
+					`--${boundary}\r\nContent-Disposition: form-data; name="${safeKey}"\r\n\r\n${String(val)}\r\n`,
+				),
+			);
+		}
+	}
+
+	chunks.push(encodeUtf8(`--${boundary}--\r\n`));
+	return {
+		body: concatBytes(chunks),
+		contentType: `multipart/form-data; boundary=${boundary}`,
+	};
+}
+
+const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+function uint8ToBase64(bytes: Uint8Array): string {
+	let out = '';
+	for (let i = 0; i < bytes.length; i += 3) {
+		const b0 = bytes[i];
+		const hasB1 = i + 1 < bytes.length;
+		const hasB2 = i + 2 < bytes.length;
+		const b1 = hasB1 ? bytes[i + 1] : 0;
+		const b2 = hasB2 ? bytes[i + 2] : 0;
+		const triplet = (b0 << 16) | (b1 << 8) | b2;
+		out += B64_CHARS[(triplet >> 18) & 63];
+		out += B64_CHARS[(triplet >> 12) & 63];
+		out += hasB1 ? B64_CHARS[(triplet >> 6) & 63] : '=';
+		out += hasB2 ? B64_CHARS[triplet & 63] : '=';
+	}
+	return out;
+}
+
+function base64ToUint8(base64: string): Uint8Array {
+	const clean = base64.replace(/\s+/g, '');
+	const len = clean.length;
+	const padding = clean.endsWith('==') ? 2 : clean.endsWith('=') ? 1 : 0;
+	const byteLen = (len * 3) / 4 - padding;
+	const bytes = new Uint8Array(Math.max(0, byteLen));
+	let p = 0;
+	for (let i = 0; i < len; i += 4) {
+		const c0 = B64_CHARS.indexOf(clean[i]);
+		const c1 = B64_CHARS.indexOf(clean[i + 1]);
+		const c2 = clean[i + 2] === '=' ? 0 : B64_CHARS.indexOf(clean[i + 2]);
+		const c3 = clean[i + 3] === '=' ? 0 : B64_CHARS.indexOf(clean[i + 3]);
+		const triplet = (c0 << 18) | (c1 << 12) | (c2 << 6) | c3;
+		if (p < byteLen) bytes[p++] = (triplet >> 16) & 255;
+		if (p < byteLen) bytes[p++] = (triplet >> 8) & 255;
+		if (p < byteLen) bytes[p++] = triplet & 255;
+	}
+	return bytes;
+}
+
+function inferMimeFromName(name: string, fallback = 'application/octet-stream'): string {
+	const lower = name.toLowerCase().split('?')[0];
+	if (lower.endsWith('.png')) return 'image/png';
+	if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+	if (lower.endsWith('.webp')) return 'image/webp';
+	if (lower.endsWith('.gif')) return 'image/gif';
+	if (lower.endsWith('.pdf')) return 'application/pdf';
+	if (lower.endsWith('.mp4')) return 'video/mp4';
+	if (lower.endsWith('.mp3')) return 'audio/mpeg';
+	if (lower.endsWith('.ogg')) return 'audio/ogg';
+	return fallback;
+}
+
+export async function downloadFileFromUrl(
+	ctx: IExecuteFunctions,
+	url: string,
+	fallbackName = 'arquivo',
+	fallbackMime = 'application/octet-stream',
+): Promise<{ buffer: Uint8Array; contentType: string; fileName: string }> {
+	const cleanUrl = String(url ?? '').trim();
+	if (!/^https?:\/\//i.test(cleanUrl)) {
+		throw new Error('Informe uma URL HTTP ou HTTPS válida para baixar o arquivo.');
+	}
+
+	const response = (await ctx.helpers.httpRequest.call(ctx, {
+		method: 'GET',
+		url: cleanUrl,
+		encoding: 'arraybuffer',
+		returnFullResponse: true,
+	})) as { body?: unknown; headers?: Record<string, string | string[]> };
+
+	const rawBody = response?.body ?? response;
+	let buffer: Uint8Array;
+	if (rawBody instanceof Uint8Array) {
+		buffer = rawBody;
+	} else if (rawBody instanceof ArrayBuffer) {
+		buffer = new Uint8Array(rawBody);
+	} else if (ArrayBuffer.isView(rawBody)) {
+		buffer = new Uint8Array(rawBody.buffer, rawBody.byteOffset, rawBody.byteLength);
+	} else {
+		const str = String(rawBody ?? '');
+		buffer = new Uint8Array(str.length);
+		for (let i = 0; i < str.length; i++) buffer[i] = str.charCodeAt(i) & 255;
+	}
+
+	const rawHeader = response?.headers?.['content-type'];
+	const headerMime = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
+	const urlPart = cleanUrl.split('?')[0].split('/').pop() || '';
+	const fileName = urlPart || fallbackName;
+	const contentType =
+		headerMime && typeof headerMime === 'string'
+			? headerMime.split(';')[0].trim()
+			: inferMimeFromName(fileName, fallbackMime);
+
+	return { buffer: toNodeBuffer(buffer), contentType, fileName };
+}
+
+export function decodeBase64Input(
+	base64Input: string,
+	fallbackMime = 'image/png',
+	fallbackName = 'arquivo.png',
+): { buffer: Uint8Array; contentType: string; fileName: string } {
+	const raw = String(base64Input ?? '').trim();
+	if (!raw) {
+		throw new Error('O conteúdo em Base64 é obrigatório.');
+	}
+	const dataUriMatch = raw.match(/^data:([^;]+);base64,([\s\S]+)$/i);
+	const contentType = dataUriMatch ? dataUriMatch[1].trim() : fallbackMime;
+	const cleanBase64 = dataUriMatch ? dataUriMatch[2].trim() : raw;
+	return {
+		buffer: toNodeBuffer(base64ToUint8(cleanBase64)),
+		contentType,
+		fileName: fallbackName,
+	};
+}
+
+export async function resolveMediaDataUrl(
+	ctx: IExecuteFunctions,
+	itemIndex: number,
+	opts: {
+		source: string;
+		base64?: string;
+		url?: string;
+		binaryPropertyName?: string;
+	},
+): Promise<string> {
+	const source = String(opts.source || 'base64').trim();
+	if (source === 'url') {
+		const { buffer, contentType } = await downloadFileFromUrl(
+			ctx,
+			String(opts.url ?? ''),
+			'imagem.jpg',
+			'image/jpeg',
+		);
+		return `data:${contentType};base64,${uint8ToBase64(buffer)}`;
+	}
+	if (source === 'binary') {
+		const prop = String(opts.binaryPropertyName || 'data').trim();
+		const binaryData = ctx.helpers.assertBinaryData(itemIndex, prop);
+		const buffer = await ctx.helpers.getBinaryDataBuffer(itemIndex, prop);
+		const mimeType = binaryData.mimeType || 'image/png';
+		return `data:${mimeType};base64,${uint8ToBase64(buffer)}`;
+	}
+	return String(opts.base64 ?? '').trim();
 }
